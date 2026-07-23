@@ -346,6 +346,11 @@ class Trece_WDEU_Plugin {
 			'email_text_completed'         => '',
 			'accept_unmatched'             => false,
 			'consumer_check'               => false,
+			'consumer_check_text'          => '',
+			'form_intro_text'              => '',
+			'consent_digital_enabled'      => true,
+			'consent_service_enabled'      => true,
+			'annex_enabled'                => true,
 			'manager_roles'                => array(),
 			'consent_digital_text'         => __(
 				'I consent to the immediate supply of digital content and acknowledge that I will lose my right of withdrawal.',

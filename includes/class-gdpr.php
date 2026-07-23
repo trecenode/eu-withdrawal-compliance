@@ -24,6 +24,14 @@ class Trece_WDEU_GDPR {
         return $erasers;
     }
 
+    /**
+     * Export every personal field stored with a withdrawal request.
+     *
+     * A subject access request has to return everything held about the person,
+     * so this mirrors the meta the plugin actually writes — including the IP,
+     * user agent and receipt hash kept as durable-medium proof. Exporting a
+     * subset would under-answer the request.
+     */
     public static function exporter_callback($email_address, $page = 1) {
         $export_items = [];
         // get_withdrawals_by_email() returns an array of post IDs.
@@ -34,13 +42,49 @@ class Trece_WDEU_GDPR {
             if (!$w) {
                 continue;
             }
-            $data = [
-                ['name' => __('Request ID', 'trece-euwd-compliance'), 'value' => $w['id']],
-                ['name' => __('Order', 'trece-euwd-compliance'), 'value' => $w['order_number']],
-                ['name' => __('Date Submitted', 'trece-euwd-compliance'), 'value' => $w['submitted_at']],
-                ['name' => __('Scope', 'trece-euwd-compliance'), 'value' => $w['scope']],
-                ['name' => __('Status', 'trece-euwd-compliance'), 'value' => $w['status']],
+
+            $fields = [
+                'id'                => __('Request ID', 'trece-euwd-compliance'),
+                'customer_name'     => __('Customer name', 'trece-euwd-compliance'),
+                'customer_email'    => __('Customer email', 'trece-euwd-compliance'),
+                'order_number'      => __('Order reference', 'trece-euwd-compliance'),
+                'order_date'        => __('Order date', 'trece-euwd-compliance'),
+                'scope'             => __('Scope', 'trece-euwd-compliance'),
+                'products'          => __('Products withdrawn', 'trece-euwd-compliance'),
+                'excluded_items'    => __('Items excluded from withdrawal', 'trece-euwd-compliance'),
+                'consumer_declared' => __('Declared purchase as a consumer', 'trece-euwd-compliance'),
+                'status'            => __('Status', 'trece-euwd-compliance'),
+                'submitted_at'      => __('Submitted at (UTC)', 'trece-euwd-compliance'),
+                'resolved_at'       => __('Resolved at (UTC)', 'trece-euwd-compliance'),
+                'ip_address'        => __('IP address', 'trece-euwd-compliance'),
+                'user_agent'        => __('Browser user agent', 'trece-euwd-compliance'),
+                'receipt_hash'      => __('Receipt hash (SHA-256)', 'trece-euwd-compliance'),
             ];
+
+            $data = [];
+
+            foreach ($fields as $key => $label) {
+                $value = isset($w[$key]) ? $w[$key] : '';
+
+                if (is_array($value)) {
+                    $value = implode(', ', $value);
+                }
+
+                if ('consumer_declared' === $key) {
+                    // Only meaningful when the declaration was actually shown.
+                    if (!$value) {
+                        continue;
+                    }
+                    $value = __('Yes', 'trece-euwd-compliance');
+                }
+
+                if ('' === $value || null === $value) {
+                    continue;
+                }
+
+                $data[] = ['name' => $label, 'value' => $value];
+            }
+
             $export_items[] = [
                 'group_id' => 'trece_wdeu',
                 'group_label' => __('Withdrawal Requests', 'trece-euwd-compliance'),
@@ -80,6 +124,15 @@ class Trece_WDEU_GDPR {
             }
 
             $items_removed = true;
+        }
+
+        if ($items_removed) {
+            // The request itself is kept: it is the record of a withdrawal the
+            // trader must be able to evidence. Only the identifying fields are
+            // cleared, and WordPress is told so rather than reporting a clean
+            // deletion that did not happen.
+            $items_retained = true;
+            $messages[]     = __('The withdrawal requests themselves are kept as a record of the exercised right, with the name, email address, IP address and user agent removed.', 'trece-euwd-compliance');
         }
 
         return [

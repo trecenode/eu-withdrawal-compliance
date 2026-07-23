@@ -299,6 +299,35 @@ class Trece_WDEU_Public_Form {
 	}
 
 	/**
+	 * Label of the consumer self-declaration checkbox.
+	 *
+	 * @return string
+	 */
+	public static function get_consumer_check_text() {
+
+		$settings = Trece_WDEU_Plugin::instance()->get_settings();
+		$text     = trim( (string) $settings['consumer_check_text'] );
+
+		if ( '' === $text ) {
+			$text = __( 'I declare that I purchased as a consumer, outside my trade, business or profession.', 'trece-euwd-compliance' );
+		}
+
+		return apply_filters( 'trece_wdeu_consumer_check_text', $text );
+	}
+
+	/**
+	 * Introductory text shown above the public form, when the merchant set one.
+	 *
+	 * @return string
+	 */
+	public static function get_form_intro() {
+
+		$settings = Trece_WDEU_Plugin::instance()->get_settings();
+
+		return apply_filters( 'trece_wdeu_form_intro_text', trim( (string) $settings['form_intro_text'] ) );
+	}
+
+	/**
 	 * Whether the advisory withdrawal deadline has already passed for an order.
 	 *
 	 * Only ever a flag for the merchant unless enforcement is set to strict:

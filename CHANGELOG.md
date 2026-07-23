@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.7.0
+
+*GDPR export completeness, printable-annex fixes, checkout validation timing.*
+
+- **Fixed: the personal-data export was incomplete.** The exporter returned five
+  fields while the plugin stores fifteen, leaving out the name, email, IP
+  address, user agent, receipt hash and the withdrawn items — the very data the
+  privacy policy text says is kept. A subject access request now returns
+  everything on file. The eraser also stops reporting a clean deletion: the
+  request record survives in anonymised form as evidence of the exercised right,
+  so WordPress is told data was *retained* and shown a message saying which.
+- **Fixed: the printable Annex I.B view answered on every front-end URL.** Any
+  address carrying `?print=annex` rendered the document, turning the whole site
+  into printable-annex duplicates. It now answers only on the configured
+  withdrawal page and sends `noindex,nofollow` plus no-cache headers, so nothing
+  thin can be indexed. The view also declares its language and charset, loads a
+  real stylesheet instead of an inline block, and offers a
+  *Print / Save as PDF* button with a link back — replacing the `onload`
+  handler that opened the print dialog unannounced.
+- **Checkout consent is validated on `woocommerce_after_checkout_validation`**
+  instead of `woocommerce_checkout_process`. Express gateways that render their
+  own button (PayPal Payments and similar) run their pre-payment check on that
+  hook only, so a missing consent now stops the payment window from opening
+  instead of rejecting the order after the customer has been through it. The
+  standard "Place order" flow is unaffected.
+- **Each checkout consent can be switched off** independently, and so can the
+  Annex I.B block. A disabled consent is not rendered, not required and not
+  persisted — on the block checkout it is not even registered in the Store API
+  schema. All three are on by default, so nothing changes unless you untick one.
+- **Editable public-form texts**: an optional introduction above the form, and
+  the wording of the consumer self-declaration checkbox. Both empty by default,
+  both registered for WPML admin-text translation.
+
 ## 1.6.0
 
 *Updates delivered from the GitHub repository.*

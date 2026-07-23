@@ -1,6 +1,6 @@
 # Withdrawal EU Law Wordpress Plugin
 
-**Version:** 1.6.0
+**Version:** 1.7.0
 **Author:** [13Node](https://13node.com)
 **License:** GPL v2 or later
 **Text Domain:** `trece-euwd-compliance`
@@ -79,7 +79,9 @@ All settings are available under **Withdrawals → Settings** in the WordPress a
 | Deadline Basis         | Whether the advisory deadline is counted from the order date or the WooCommerce completion date. | `Order date` |
 | Grace Days             | Extra days added on top of the deadline before a request is flagged.        | `0`     |
 | Deadline Enforcement   | `Advisory` flags late-looking requests for review but never blocks them; `Strict` blocks them. See below. | `Advisory` |
+| Form Introduction | Optional plain text shown above the public form. | empty |
 | Consumer Self-Declaration | Shows a required checkbox where the buyer declares they purchased as a consumer, stored with the request as proof. | `No` |
+| Consumer Self-Declaration Text | Wording of that checkbox. Empty falls back to the bundled default. | empty |
 | Accept Unmatched Requests | Register requests whose order/email pair matches no order as *Unverified* for manual review, instead of rejecting them upfront. | `No` |
 | Enable Standalone Mode | Allow submissions without a WooCommerce order number.                       | `No`    |
 
@@ -149,11 +151,17 @@ These fields populate the **Annex I.B model withdrawal form** as required by the
 
 | Setting           | Description                                              |
 | ----------------- | -------------------------------------------------------- |
+| Show Annex I.B Model Form | Render the model form below the public form, with a printable view. On by default. |
 | Company Name      | Legal name of the trader/business.                       |
 | Address           | Full postal address of the trader.                       |
 | Email Address     | Contact email address for withdrawal communications.     |
 | Phone Number      | Optional contact phone number.                           |
 | Fax Number        | Optional fax number (still referenced in some EU member state implementations). |
+
+The printable view lives at the withdrawal page URL with `?print=annex`. It
+renders outside the theme, answers **only** on that page, and sends
+`noindex,nofollow` plus no-cache headers — a standalone document is exactly the
+kind of thin page that should never reach an index.
 
 ### Checkout Consents
 
@@ -165,6 +173,16 @@ These settings control the consent checkboxes displayed during WooCommerce check
 | Digital Content Consent Text   | The label text for the digital content consent checkbox.                                                    | See plugin defaults |
 | Enable Service Consent         | Display a checkbox for Art. 14(4)(a) service consent (acknowledgement that withdrawal right is lost after full performance). | `Yes`   |
 | Service Consent Text           | The label text for the service consent checkbox.                                                            | See plugin defaults |
+
+A consent switched off is not rendered, not required and not persisted — on the
+block checkout it is not even registered in the Store API schema, so it cannot
+resurface as a stale field.
+
+Both are validated on `woocommerce_after_checkout_validation` rather than the
+earlier `woocommerce_checkout_process`. Express gateways that render their own
+button (PayPal Payments and similar) run their pre-payment check on that hook
+only, so a missing consent blocks the payment window from opening instead of
+rejecting the order after the customer has already been through it.
 
 ### Per-Product Withdrawal Status
 

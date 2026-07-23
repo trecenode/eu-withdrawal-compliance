@@ -1,5 +1,12 @@
 <?php if ( ! defined( 'ABSPATH' ) ) exit; ?>
 
+<?php $trece_wdeu_intro = Trece_WDEU_Public_Form::get_form_intro(); ?>
+<?php if ( '' !== $trece_wdeu_intro ) : ?>
+    <div class="trece-wdeu-form-intro">
+        <?php echo wpautop( esc_html( $trece_wdeu_intro ) ); ?>
+    </div>
+<?php endif; ?>
+
 <form method="post" action="" class="trece-wdeu-form trece-wdeu-step1">
     <input type="hidden" name="trece_wdeu_action" value="submit_withdrawal">
     <input type="hidden" name="trece_wdeu_step" value="1">
@@ -66,7 +73,7 @@
         <div class="trece-wdeu-checkbox trece-wdeu-field-required">
             <input type="checkbox" id="consumer_declaration" name="consumer_declaration" value="1" required>
             <label for="consumer_declaration">
-                <?php esc_html_e( 'I declare that I purchased as a consumer, outside my trade, business or profession.', 'trece-euwd-compliance' ); ?>
+                <?php echo esc_html( Trece_WDEU_Public_Form::get_consumer_check_text() ); ?>
             </label>
         </div>
     <?php endif; ?>

@@ -31,7 +31,7 @@ class Trece_WDEU_WC_Checkout {
 
 		// Classic (shortcode) checkout.
 		add_action( 'woocommerce_review_order_before_submit', array( $this, 'render_consent_checkboxes' ) );
-		add_action( 'woocommerce_checkout_process', array( $this, 'validate_consent_checkboxes' ) );
+		add_action( 'woocommerce_after_checkout_validation', array( $this, 'validate_consent_checkboxes' ) );
 		add_action( 'woocommerce_checkout_create_order', array( $this, 'save_consent_data' ), 10, 2 );
 
 		// Block-based checkout (Store API) — WooCommerce 8.9+.
@@ -228,6 +228,13 @@ class Trece_WDEU_WC_Checkout {
 	 * Digital-content consent is MANDATORY – it blocks the order.
 	 * Service-early consent is OPTIONAL.
 	 *
+	 * Hooked to `woocommerce_after_checkout_validation` rather than the earlier
+	 * `woocommerce_checkout_process`. Both run on a normal "Place order"
+	 * submission, but express gateways that render their own button (PayPal
+	 * Payments and similar) run their pre-popup form check on this hook only —
+	 * validating here stops the payment window from opening at all, instead of
+	 * sending the customer through PayPal and refusing the order on return.
+	 *
 	 * @return void
 	 */
 	public function validate_consent_checkboxes() {
@@ -309,30 +316,38 @@ class Trece_WDEU_WC_Checkout {
 		$texts = $this->get_consent_texts();
 		$ids   = self::get_consent_product_ids();
 
-		woocommerce_register_additional_checkout_field(
-			array(
-				'id'                => 'trece-wdeu/consent-digital',
-				'label'             => $texts['digital_content'],
-				'optionalLabel'     => $texts['digital_content'],
-				'location'          => 'order',
-				'type'              => 'checkbox',
-				'required'          => false,
-				'hidden'            => self::cart_contains_schema( $ids['digital_content'] ),
-				'sanitize_callback' => static function ( $value ) {
-					return (bool) $value;
-				},
-			)
-		);
+		// A field registered here is registered for good — the Store API keeps
+		// it in the checkout schema — so a disabled consent must never be
+		// registered in the first place, not merely hidden.
+		if ( self::consent_is_enabled( 'digital_content' ) ) {
+			self::register_block_field( 'trece-wdeu/consent-digital', $texts['digital_content'], $ids['digital_content'] );
+		}
+
+		if ( self::consent_is_enabled( 'service_early' ) ) {
+			self::register_block_field( 'trece-wdeu/consent-service', $texts['service_early'], $ids['service_early'] );
+		}
+	}
+
+	/**
+	 * Register one block-checkout consent field.
+	 *
+	 * @param string $id          Field id.
+	 * @param string $label       Checkbox label.
+	 * @param int[]  $product_ids Products that make the field appear.
+	 *
+	 * @return void
+	 */
+	private static function register_block_field( $id, $label, $product_ids ) {
 
 		woocommerce_register_additional_checkout_field(
 			array(
-				'id'                => 'trece-wdeu/consent-service',
-				'label'             => $texts['service_early'],
-				'optionalLabel'     => $texts['service_early'],
+				'id'                => $id,
+				'label'             => $label,
+				'optionalLabel'     => $label,
 				'location'          => 'order',
 				'type'              => 'checkbox',
 				'required'          => false,
-				'hidden'            => self::cart_contains_schema( $ids['service_early'] ),
+				'hidden'            => self::cart_contains_schema( $product_ids ),
 				'sanitize_callback' => static function ( $value ) {
 					return (bool) $value;
 				},
@@ -355,6 +370,10 @@ class Trece_WDEU_WC_Checkout {
 	public function validate_block_consent( $order, $request ) {
 
 		if ( ! $order instanceof WC_Order ) {
+			return;
+		}
+
+		if ( ! self::consent_is_enabled( 'digital_content' ) ) {
 			return;
 		}
 
@@ -395,6 +414,10 @@ class Trece_WDEU_WC_Checkout {
 		);
 
 		if ( ! isset( $map[ $key ] ) || ! $order instanceof WC_Order ) {
+			return;
+		}
+
+		if ( ! self::consent_is_enabled( $map[ $key ] ) ) {
 			return;
 		}
 
@@ -680,6 +703,34 @@ class Trece_WDEU_WC_Checkout {
 			}
 		}
 
-		return array_unique( $types );
+		return array_values( array_filter( array_unique( $types ), array( __CLASS__, 'consent_is_enabled' ) ) );
+	}
+
+	/**
+	 * Whether a consent type is switched on in the settings.
+	 *
+	 * Filtering the cart's types through this in one place turns the setting off
+	 * everywhere at once: the checkbox is not rendered, not required, and not
+	 * persisted. A shop that does not want the optional Art. 14(4)(a) request
+	 * simply unticks it.
+	 *
+	 * @param string $type digital_content|service_early.
+	 *
+	 * @return bool
+	 */
+	public static function consent_is_enabled( $type ) {
+
+		$settings = Trece_WDEU_Plugin::instance()->get_settings();
+
+		$map = array(
+			'digital_content' => 'consent_digital_enabled',
+			'service_early'   => 'consent_service_enabled',
+		);
+
+		if ( ! isset( $map[ $type ] ) ) {
+			return false;
+		}
+
+		return ! empty( $settings[ $map[ $type ] ] );
 	}
 }

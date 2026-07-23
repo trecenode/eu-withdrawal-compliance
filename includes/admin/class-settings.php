@@ -144,7 +144,21 @@ class Trece_WDEU_Settings {
 		);
 
 		// ── Checkout Consents ──────────────────────────────────────────
+		$this->add_field(
+			'checkout_consents',
+			'consent_digital_enabled',
+			__( 'Digital Content Consent (Art. 16(m)) [RECOMMENDED]', 'trece-euwd-compliance' ),
+			'render_checkbox_field',
+			__( 'Mandatory checkbox shown when the cart contains digital content. Without a recorded consent the customer keeps the 14-day withdrawal right even after accessing the content.', 'trece-euwd-compliance' )
+		);
 		$this->add_field( 'checkout_consents', 'consent_digital_text', __( 'Digital Content Consent Text [MANDATORY]', 'trece-euwd-compliance' ), 'render_textarea_field' );
+		$this->add_field(
+			'checkout_consents',
+			'consent_service_enabled',
+			__( 'Service Early Performance Consent (Art. 14(4)(a)) [OPTIONAL]', 'trece-euwd-compliance' ),
+			'render_checkbox_field',
+			__( 'Optional checkbox shown when the cart contains a service started within the withdrawal period. If accepted, a later withdrawal can be charged pro rata; without it, an early withdrawal forces a full refund.', 'trece-euwd-compliance' )
+		);
 		$this->add_field( 'checkout_consents', 'consent_service_text', __( 'Service Early Performance Consent Text [MANDATORY]', 'trece-euwd-compliance' ), 'render_textarea_field' );
 
 		// ── Excluded Notices ───────────────────────────────────────────
@@ -153,6 +167,13 @@ class Trece_WDEU_Settings {
 		$this->add_field( 'excluded_notices', 'excluded_notice_other_body', __( 'Other Exclusion Notice Body [RECOMMENDED]', 'trece-euwd-compliance' ), 'render_textarea_field' );
 
 		// ── Trader Info ────────────────────────────────────────────────
+		$this->add_field(
+			'trader_info',
+			'annex_enabled',
+			__( 'Show Annex I.B Model Form [RECOMMENDED]', 'trece-euwd-compliance' ),
+			'render_checkbox_field',
+			__( 'Renders the model withdrawal form of Directive 2011/83/EU below the public form, with a printable view. Providing the model is a pre-contractual information duty under Art. 6(1)(h).', 'trece-euwd-compliance' )
+		);
 		$this->add_field( 'trader_info', 'trader_name', __( 'Trader Name [MANDATORY]', 'trece-euwd-compliance' ), 'render_text_field' );
 		$this->add_field( 'trader_info', 'trader_address', __( 'Trader Address [MANDATORY]', 'trece-euwd-compliance' ), 'render_textarea_field' );
 		$this->add_field( 'trader_info', 'trader_email', __( 'Trader Email [MANDATORY]', 'trece-euwd-compliance' ), 'render_email_field' );
@@ -162,10 +183,24 @@ class Trece_WDEU_Settings {
 		// ── Public form ────────────────────────────────────────────────
 		$this->add_field(
 			'general',
+			'form_intro_text',
+			__( 'Form Introduction [OPTIONAL]', 'trece-euwd-compliance' ),
+			'render_textarea_field',
+			__( 'Plain text shown above the public form. Leave empty to show nothing.', 'trece-euwd-compliance' )
+		);
+		$this->add_field(
+			'general',
 			'consumer_check',
 			__( 'Consumer Self-Declaration [OPTIONAL]', 'trece-euwd-compliance' ),
 			'render_checkbox_field',
 			__( 'Shows a required checkbox where the buyer declares they purchased as a consumer. The right of withdrawal protects consumers, not businesses: a business buyer who cannot tick it self-excludes, and the declaration is stored with the request as proof.', 'trece-euwd-compliance' )
+		);
+		$this->add_field(
+			'general',
+			'consumer_check_text',
+			__( 'Consumer Self-Declaration Text [OPTIONAL]', 'trece-euwd-compliance' ),
+			'render_textarea_field',
+			__( 'Leave empty to use the bundled default wording.', 'trece-euwd-compliance' )
 		);
 
 		// ── Email ──────────────────────────────────────────────────────
@@ -632,6 +667,9 @@ class Trece_WDEU_Settings {
 			: 'advisory';
 
 		// ── Checkout Consents ──────────────────────────────────────────
+		$clean['consent_digital_enabled'] = ! empty( $input['consent_digital_enabled'] );
+		$clean['consent_service_enabled'] = ! empty( $input['consent_service_enabled'] );
+
 		$clean['consent_digital_text'] = isset( $input['consent_digital_text'] )
 			? sanitize_textarea_field( $input['consent_digital_text'] )
 			: '';
@@ -652,6 +690,7 @@ class Trece_WDEU_Settings {
 			: '';
 
 		// ── Trader Info ────────────────────────────────────────────────
+		$clean['annex_enabled']  = ! empty( $input['annex_enabled'] );
 		$clean['trader_name']    = isset( $input['trader_name'] ) ? sanitize_text_field( $input['trader_name'] ) : '';
 		$clean['trader_address'] = isset( $input['trader_address'] ) ? sanitize_textarea_field( $input['trader_address'] ) : '';
 		$clean['trader_email']   = isset( $input['trader_email'] ) ? sanitize_email( $input['trader_email'] ) : '';
@@ -660,6 +699,14 @@ class Trece_WDEU_Settings {
 
 		// ── Public form ────────────────────────────────────────────────
 		$clean['consumer_check'] = ! empty( $input['consumer_check'] );
+
+		$clean['consumer_check_text'] = isset( $input['consumer_check_text'] )
+			? sanitize_textarea_field( $input['consumer_check_text'] )
+			: '';
+
+		$clean['form_intro_text'] = isset( $input['form_intro_text'] )
+			? sanitize_textarea_field( $input['form_intro_text'] )
+			: '';
 
 		// ── Email ──────────────────────────────────────────────────────
 		// Several recipients allowed, comma separated. Invalid entries are

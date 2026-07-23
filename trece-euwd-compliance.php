@@ -4,7 +4,7 @@
  * Plugin URI:        https://13node.com/plugins/withdrawal-eu-law
  * Update URI:        https://github.com/trecenode/trece-euwd-compliance
  * Description:       Implements the EU Directive 2023/2673 electronic withdrawal function for WooCommerce stores. Provides a compliant withdrawal button, consent management, and automated confirmation emails.
- * Version:           1.6.0
+ * Version:           1.7.0
  * Author:            13Node
  * Author URI:        https://13node.com
  * License:           GPL v2 or later
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @var string
  */
-define( 'TRECE_WDEU_VERSION', '1.6.0' );
+define( 'TRECE_WDEU_VERSION', '1.7.0' );
 
 /**
  * Plugin directory path (with trailing slash).
