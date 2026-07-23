@@ -141,6 +141,10 @@ class Trece_WDEU_Plugin {
 		// switch away from `manage_options`.
 		self::setup_capabilities( true );
 
+		// Drop the cached release so the update screen reflects the version now
+		// running instead of the one it was told to install.
+		delete_transient( Trece_WDEU_Updater::CACHE_KEY );
+
 		update_option( 'trece_wdeu_version', TRECE_WDEU_VERSION );
 	}
 
@@ -163,12 +167,19 @@ class Trece_WDEU_Plugin {
 		require_once TRECE_WDEU_PATH . 'includes/class-shortcodes.php';
 		require_once TRECE_WDEU_PATH . 'includes/class-email-service.php';
 		require_once TRECE_WDEU_PATH . 'includes/class-gdpr.php';
+		require_once TRECE_WDEU_PATH . 'includes/class-updater.php';
 
 		new Trece_WDEU_CPT();
 		Trece_WDEU_Public_Form::init();
 		Trece_WDEU_Annex_Form::init();
 		Trece_WDEU_Shortcodes::init();
 		Trece_WDEU_GDPR::init();
+
+		// Loaded outside the admin too: the scheduled `wp_update_plugins` event
+		// runs the update check from wp-cron, where is_admin() is false, and a
+		// check that ran without this filter would cache a result missing our
+		// plugin for the next twelve hours.
+		Trece_WDEU_Updater::init();
 	}
 
 	/**

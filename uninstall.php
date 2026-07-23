@@ -59,6 +59,7 @@ if ( ! empty( $trece_wdeu_posts ) ) {
 delete_option( 'trece_wdeu_settings' );
 delete_option( 'trece_wdeu_version' );
 delete_option( 'trece_wdeu_caps_setup_done' );
+delete_transient( 'trece_wdeu_latest_release' );
 
 /*
 |--------------------------------------------------------------------------

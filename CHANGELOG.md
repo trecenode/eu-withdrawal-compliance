@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.6.0
+
+*Updates delivered from the GitHub repository.*
+
+- **Updates from the GitHub repository.** The plugin now declares an
+  `Update URI` and answers WordPress's own update check, so a new tag shows up
+  under **Dashboard → Updates** like any other plugin and installs with the
+  usual one-click update. No update library and no cron event of its own: the
+  `update_plugins_{$hostname}` filter WordPress ships for self-hosted plugins
+  does the work.
+- A published release with a `.zip` asset is preferred, so you control exactly
+  what lands on a live site; a plain tag falls back to GitHub's source archive.
+  Tags with or without a leading `v` both work, and the highest version wins
+  rather than the most recently pushed.
+- Lookups are cached for six hours — WordPress checks for updates on most admin
+  screens and the unauthenticated GitHub API allows 60 calls an hour per IP.
+  **Check again** on the Updates screen bypasses the cache, so a freshly pushed
+  tag is picked up immediately.
+
 ## 1.5.0
 
 *Competitive parity pass: advisory deadline, order-number compatibility,

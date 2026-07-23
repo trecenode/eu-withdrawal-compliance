@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Withdrawal EU Law Compliance 1.5.0\n"
+"Project-Id-Version: Withdrawal EU Law Compliance 1.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/trece-euwd-compliance\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-07-23T16:39:04+00:00\n"
+"POT-Creation-Date: 2026-07-23T16:54:41+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: trece-euwd-compliance\n"
@@ -310,7 +310,7 @@ msgstr ""
 
 #: includes/admin/class-admin-log.php:50
 #: includes/admin/class-admin-log.php:51
-#: trece-euwd-compliance.php:239
+#: trece-euwd-compliance.php:240
 msgid "Withdrawals"
 msgstr ""
 
@@ -406,7 +406,7 @@ msgid "Settings — Withdrawal EU Law Compliance"
 msgstr ""
 
 #: includes/admin/class-settings.php:86
-#: trece-euwd-compliance.php:234
+#: trece-euwd-compliance.php:235
 msgid "Settings"
 msgstr ""
 
@@ -699,23 +699,23 @@ msgstr ""
 msgid "When you request a withdrawal, we store your name, email address, order details, IP address, and browser user agent. This data is kept as durable proof of your request to comply with consumer protection laws (Directive 2023/2673)."
 msgstr ""
 
-#: includes/class-plugin.php:339
+#: includes/class-plugin.php:350
 #: includes/woocommerce/class-wc-checkout.php:62
 #: includes/woocommerce/class-wc-checkout.php:142
 msgid "I consent to the immediate supply of digital content and acknowledge that I will lose my right of withdrawal."
 msgstr ""
 
-#: includes/class-plugin.php:343
+#: includes/class-plugin.php:354
 #: includes/woocommerce/class-wc-checkout.php:63
 #: includes/woocommerce/class-wc-checkout.php:143
 msgid "I request that the service begins during the withdrawal period and acknowledge that, should I withdraw, I will be liable for the proportionate cost of the service already provided."
 msgstr ""
 
-#: includes/class-plugin.php:347
+#: includes/class-plugin.php:358
 msgid "No right of withdrawal"
 msgstr ""
 
-#: includes/class-plugin.php:348
+#: includes/class-plugin.php:359
 msgid "This product is exempt from the right of withdrawal under Article 16 of Directive 2011/83/EU."
 msgstr ""
 
@@ -767,6 +767,10 @@ msgstr ""
 #: includes/woocommerce/class-wc-emails.php:151
 #: includes/woocommerce/class-wc-emails.php:192
 msgid "Right of Withdrawal"
+msgstr ""
+
+#: includes/class-updater.php:297
+msgid "Could not prepare the downloaded update for installation."
 msgstr ""
 
 #: includes/class-withdrawal-cpt.php:111
@@ -888,7 +892,7 @@ msgstr ""
 
 #: includes/woocommerce/class-wc-myaccount.php:133
 #: includes/woocommerce/class-wc-myaccount.php:141
-#: trece-euwd-compliance.php:107
+#: trece-euwd-compliance.php:108
 msgid "Right of withdrawal"
 msgstr ""
 
@@ -1200,78 +1204,78 @@ msgstr ""
 msgid "We will process your request and issue the refund within 14 days of confirmation."
 msgstr ""
 
-#: trece-euwd-compliance.php:146
+#: trece-euwd-compliance.php:147
 msgid "[Sample template — review it with a legal advisor before publishing, and delete the sections that do not apply to your shop.]"
 msgstr ""
 
-#: trece-euwd-compliance.php:147
+#: trece-euwd-compliance.php:148
 msgid "You have 14 days from the moment you receive your order to withdraw from your purchase, without giving any reason and without penalty, as established by EU Directive 2023/2673 and the consumer protection laws applicable in your country."
 msgstr ""
 
-#: trece-euwd-compliance.php:148
+#: trece-euwd-compliance.php:149
 msgid "Fill in the form below. You will receive an automatic acknowledgement of receipt by email once your request is registered. The refund will be processed within the legal deadline that applies to your purchase."
 msgstr ""
 
-#: trece-euwd-compliance.php:149
+#: trece-euwd-compliance.php:150
 msgid "Directive 2011/83/EU lists several categories of goods and services excluded from the 14-day right of withdrawal. The sections below cover the cases that may apply to this shop — remove the ones you do not sell."
 msgstr ""
 
-#: trece-euwd-compliance.php:150
+#: trece-euwd-compliance.php:151
 msgid "When you purchase digital content (downloadable files, streamed video, online courses with immediate access, software licences) and expressly request its immediate supply, acknowledging that you lose the withdrawal right by doing so, the 14-day period no longer applies — Art. 16(m) of Directive 2011/83/EU. That express consent is collected at checkout."
 msgstr ""
 
-#: trece-euwd-compliance.php:151
+#: trece-euwd-compliance.php:152
 msgid "When you ask us to start providing a service before the 14-day period has expired, you may still withdraw, but you owe us a pro-rated amount for the work already performed — Art. 14(4)(a) of Directive 2011/83/EU. Your express request is collected at checkout."
 msgstr ""
 
-#: trece-euwd-compliance.php:152
+#: trece-euwd-compliance.php:153
 msgid "Items made to your specifications or clearly personalised, goods likely to deteriorate or expire rapidly, items sealed for hygiene or health protection and unsealed after delivery, and sealed audio, video or software recordings unsealed after delivery are excluded from the right of withdrawal — Art. 16(a), (c), (d), (e), (i) of Directive 2011/83/EU."
 msgstr ""
 
-#: trece-euwd-compliance.php:153
+#: trece-euwd-compliance.php:154
 msgid "Services tied to a specific date or period of performance — accommodation other than for residential purposes, vehicle rental, transport of goods, catering and leisure services such as event tickets — are excluded from the right of withdrawal — Art. 16(l) of Directive 2011/83/EU."
 msgstr ""
 
-#: trece-euwd-compliance.php:157
+#: trece-euwd-compliance.php:158
 msgid "Your 14-day right of withdrawal"
 msgstr ""
 
-#: trece-euwd-compliance.php:158
+#: trece-euwd-compliance.php:159
 msgid "How to exercise it"
 msgstr ""
 
-#: trece-euwd-compliance.php:159
+#: trece-euwd-compliance.php:160
 msgid "When the right of withdrawal does not apply"
 msgstr ""
 
-#: trece-euwd-compliance.php:160
+#: trece-euwd-compliance.php:161
 msgid "Digital content supplied with your express consent"
 msgstr ""
 
-#: trece-euwd-compliance.php:161
+#: trece-euwd-compliance.php:162
 msgid "Services started during the withdrawal period at your request"
 msgstr ""
 
-#: trece-euwd-compliance.php:162
+#: trece-euwd-compliance.php:163
 msgid "Custom-made, perishable, hygiene-sealed or sealed media items"
 msgstr ""
 
-#: trece-euwd-compliance.php:163
+#: trece-euwd-compliance.php:164
 msgid "Dated accommodation, rentals, catering or leisure services"
 msgstr ""
 
-#: trece-euwd-compliance.php:204
+#: trece-euwd-compliance.php:205
 msgid "Withdrawal EU Law Compliance is active."
 msgstr ""
 
-#: trece-euwd-compliance.php:205
+#: trece-euwd-compliance.php:206
 msgid "A \"Right of withdrawal\" page was created with a sample legal template. Review the text, link the page from your footer and configure the notification email."
 msgstr ""
 
-#: trece-euwd-compliance.php:208
+#: trece-euwd-compliance.php:209
 msgid "Open settings"
 msgstr ""
 
-#: trece-euwd-compliance.php:212
+#: trece-euwd-compliance.php:213
 msgid "Edit withdrawal page"
 msgstr ""

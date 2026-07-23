@@ -357,13 +357,13 @@ msgstr "Hola:"
 msgid "I accept the privacy policy"
 msgstr "Acepto la política de privacidad"
 
-#: includes/class-plugin.php:339
+#: includes/class-plugin.php:350
 #: includes/woocommerce/class-wc-checkout.php:62
 #: includes/woocommerce/class-wc-checkout.php:142
 msgid "I consent to the immediate supply of digital content and acknowledge that I will lose my right of withdrawal."
 msgstr "Consiento el suministro inmediato del contenido digital y reconozco que perderé mi derecho de desistimiento."
 
-#: includes/class-plugin.php:343
+#: includes/class-plugin.php:354
 #: includes/woocommerce/class-wc-checkout.php:63
 #: includes/woocommerce/class-wc-checkout.php:143
 msgid "I request that the service begins during the withdrawal period and acknowledge that, should I withdraw, I will be liable for the proportionate cost of the service already provided."
@@ -448,7 +448,7 @@ msgstr "Nueva solicitud de desistimiento"
 msgid "No"
 msgstr "No"
 
-#: includes/class-plugin.php:347
+#: includes/class-plugin.php:358
 msgid "No right of withdrawal"
 msgstr "Sin derecho de desistimiento"
 
@@ -614,7 +614,7 @@ msgstr "Derecho de desistimiento"
 
 #: includes/woocommerce/class-wc-myaccount.php:133
 #: includes/woocommerce/class-wc-myaccount.php:141
-#: trece-euwd-compliance.php:107
+#: trece-euwd-compliance.php:108
 msgid "Right of withdrawal"
 msgstr "Derecho de desistimiento"
 
@@ -653,7 +653,7 @@ msgid "Session expired. Please try again."
 msgstr "La sesión ha expirado. Inténtelo de nuevo."
 
 #: includes/admin/class-settings.php:86
-#: trece-euwd-compliance.php:234
+#: trece-euwd-compliance.php:235
 msgid "Settings"
 msgstr "Ajustes"
 
@@ -744,7 +744,7 @@ msgstr "Este pedido tiene una solicitud de desistimiento pendiente de revisión.
 msgid "This plugin provides technical tools to facilitate compliance with EU Directive 2023/2673. It does not constitute legal advice and does not guarantee legal compliance. Please consult a legal advisor."
 msgstr "Este plugin proporciona herramientas técnicas para facilitar el cumplimiento de la Directiva UE 2023/2673. No constituye asesoramiento legal ni garantiza el cumplimiento legal. Consulte a un asesor jurídico."
 
-#: includes/class-plugin.php:348
+#: includes/class-plugin.php:359
 msgid "This product is exempt from the right of withdrawal under Article 16 of Directive 2011/83/EU."
 msgstr "Este producto está exento del derecho de desistimiento conforme al artículo 16 de la Directiva 2011/83/UE."
 
@@ -952,7 +952,7 @@ msgstr "Desistimiento – %1$s – %2$s"
 
 #: includes/admin/class-admin-log.php:50
 #: includes/admin/class-admin-log.php:51
-#: trece-euwd-compliance.php:239
+#: trece-euwd-compliance.php:240
 msgid "Withdrawals"
 msgstr "Desistimientos"
 
@@ -1187,75 +1187,75 @@ msgstr "Declaro que he comprado en calidad de consumidor, al margen de mi activi
 msgid "We could not match this order number and email address against an order in our shop. Please double-check the reference — you can go back and correct it. If it is right, confirm and we will review your request manually."
 msgstr "No hemos podido hacer coincidir este número de pedido y esta dirección de correo con ningún pedido de nuestra tienda. Revisa la referencia: puedes volver atrás y corregirla. Si es correcta, confirma y revisaremos tu solicitud manualmente."
 
-#: trece-euwd-compliance.php:146
+#: trece-euwd-compliance.php:147
 msgid "[Sample template — review it with a legal advisor before publishing, and delete the sections that do not apply to your shop.]"
 msgstr "[Plantilla de ejemplo: revísala con un asesor legal antes de publicarla y elimina los apartados que no correspondan a tu tienda.]"
 
-#: trece-euwd-compliance.php:147
+#: trece-euwd-compliance.php:148
 msgid "You have 14 days from the moment you receive your order to withdraw from your purchase, without giving any reason and without penalty, as established by EU Directive 2023/2673 and the consumer protection laws applicable in your country."
 msgstr "Dispones de 14 días desde que recibes tu pedido para desistir de tu compra, sin necesidad de justificación y sin penalización, según establecen la Directiva (UE) 2023/2673 y la normativa de protección al consumidor aplicable en tu país."
 
-#: trece-euwd-compliance.php:148
+#: trece-euwd-compliance.php:149
 msgid "Fill in the form below. You will receive an automatic acknowledgement of receipt by email once your request is registered. The refund will be processed within the legal deadline that applies to your purchase."
 msgstr "Rellena el formulario que aparece a continuación. Recibirás un acuse de recibo automático por correo electrónico en cuanto se registre tu solicitud. El reembolso se tramitará dentro del plazo legal que corresponda a tu compra."
 
-#: trece-euwd-compliance.php:149
+#: trece-euwd-compliance.php:150
 msgid "Directive 2011/83/EU lists several categories of goods and services excluded from the 14-day right of withdrawal. The sections below cover the cases that may apply to this shop — remove the ones you do not sell."
 msgstr "La Directiva 2011/83/UE recoge varias categorías de bienes y servicios excluidos del derecho de desistimiento de 14 días. Los apartados siguientes cubren los casos que pueden aplicarse a esta tienda: elimina los que no vendas."
 
-#: trece-euwd-compliance.php:150
+#: trece-euwd-compliance.php:151
 msgid "When you purchase digital content (downloadable files, streamed video, online courses with immediate access, software licences) and expressly request its immediate supply, acknowledging that you lose the withdrawal right by doing so, the 14-day period no longer applies — Art. 16(m) of Directive 2011/83/EU. That express consent is collected at checkout."
 msgstr "Cuando compras contenido digital (archivos descargables, vídeo en streaming, cursos en línea con acceso inmediato, licencias de software) y solicitas expresamente su suministro inmediato, reconociendo que con ello pierdes el derecho de desistimiento, deja de aplicarse el plazo de 14 días (art. 16.m de la Directiva 2011/83/UE). Ese consentimiento expreso se recoge en la finalización de la compra."
 
-#: trece-euwd-compliance.php:151
+#: trece-euwd-compliance.php:152
 msgid "When you ask us to start providing a service before the 14-day period has expired, you may still withdraw, but you owe us a pro-rated amount for the work already performed — Art. 14(4)(a) of Directive 2011/83/EU. Your express request is collected at checkout."
 msgstr "Cuando nos pides que empecemos a prestar un servicio antes de que venza el plazo de 14 días, puedes seguir desistiendo, pero nos adeudas un importe proporcional al trabajo ya realizado (art. 14.4.a de la Directiva 2011/83/UE). Tu solicitud expresa se recoge en la finalización de la compra."
 
-#: trece-euwd-compliance.php:152
+#: trece-euwd-compliance.php:153
 msgid "Items made to your specifications or clearly personalised, goods likely to deteriorate or expire rapidly, items sealed for hygiene or health protection and unsealed after delivery, and sealed audio, video or software recordings unsealed after delivery are excluded from the right of withdrawal — Art. 16(a), (c), (d), (e), (i) of Directive 2011/83/EU."
 msgstr "Los artículos confeccionados conforme a tus especificaciones o claramente personalizados, los bienes que puedan deteriorarse o caducar con rapidez, los artículos precintados por razones de higiene o protección de la salud y desprecintados tras la entrega, y las grabaciones sonoras, de vídeo o de software precintadas y desprecintadas tras la entrega quedan excluidos del derecho de desistimiento (art. 16.a, c, d, e e i de la Directiva 2011/83/UE)."
 
-#: trece-euwd-compliance.php:153
+#: trece-euwd-compliance.php:154
 msgid "Services tied to a specific date or period of performance — accommodation other than for residential purposes, vehicle rental, transport of goods, catering and leisure services such as event tickets — are excluded from the right of withdrawal — Art. 16(l) of Directive 2011/83/EU."
 msgstr "Los servicios ligados a una fecha o un periodo de ejecución concretos (alojamiento para fines distintos del de servir de vivienda, alquiler de vehículos, transporte de mercancías, restauración y servicios de ocio como entradas de espectáculos) quedan excluidos del derecho de desistimiento (art. 16.l de la Directiva 2011/83/UE)."
 
-#: trece-euwd-compliance.php:157
+#: trece-euwd-compliance.php:158
 msgid "Your 14-day right of withdrawal"
 msgstr "Tu derecho de desistimiento de 14 días"
 
-#: trece-euwd-compliance.php:158
+#: trece-euwd-compliance.php:159
 msgid "How to exercise it"
 msgstr "Cómo ejercerlo"
 
-#: trece-euwd-compliance.php:159
+#: trece-euwd-compliance.php:160
 msgid "When the right of withdrawal does not apply"
 msgstr "Cuándo no se aplica el derecho de desistimiento"
 
-#: trece-euwd-compliance.php:160
+#: trece-euwd-compliance.php:161
 msgid "Digital content supplied with your express consent"
 msgstr "Contenido digital suministrado con tu consentimiento expreso"
 
-#: trece-euwd-compliance.php:161
+#: trece-euwd-compliance.php:162
 msgid "Services started during the withdrawal period at your request"
 msgstr "Servicios iniciados durante el plazo de desistimiento a petición tuya"
 
-#: trece-euwd-compliance.php:162
+#: trece-euwd-compliance.php:163
 msgid "Custom-made, perishable, hygiene-sealed or sealed media items"
 msgstr "Artículos personalizados, perecederos, precintados por higiene o soportes precintados"
 
-#: trece-euwd-compliance.php:163
+#: trece-euwd-compliance.php:164
 msgid "Dated accommodation, rentals, catering or leisure services"
 msgstr "Alojamiento, alquileres, restauración o servicios de ocio con fecha"
 
-#: trece-euwd-compliance.php:205
+#: trece-euwd-compliance.php:206
 msgid "A \"Right of withdrawal\" page was created with a sample legal template. Review the text, link the page from your footer and configure the notification email."
 msgstr "Se ha creado una página «Derecho de desistimiento» con una plantilla legal de ejemplo. Revisa el texto, enlaza la página desde tu pie de página y configura el correo de notificación."
 
-#: trece-euwd-compliance.php:208
+#: trece-euwd-compliance.php:209
 msgid "Open settings"
 msgstr "Abrir los ajustes"
 
-#: trece-euwd-compliance.php:212
+#: trece-euwd-compliance.php:213
 msgid "Edit withdrawal page"
 msgstr "Editar la página de desistimiento"
 
@@ -1264,17 +1264,18 @@ msgstr "Editar la página de desistimiento"
 msgid "Withdrawal EU Law Compliance"
 msgstr "Withdrawal EU Law Compliance"
 
-
 #: includes/admin/class-settings.php:85
 msgid "Settings — Withdrawal EU Law Compliance"
 msgstr "Ajustes — Withdrawal EU Law Compliance"
-
 
 #: includes/admin/class-settings.php:227
 msgid "Withdrawal EU Law Compliance — Settings"
 msgstr "Withdrawal EU Law Compliance — Ajustes"
 
-
-#: trece-euwd-compliance.php:204
+#: trece-euwd-compliance.php:205
 msgid "Withdrawal EU Law Compliance is active."
 msgstr "Withdrawal EU Law Compliance está activo."
+
+#: includes/class-updater.php:297
+msgid "Could not prepare the downloaded update for installation."
+msgstr "No se ha podido preparar la actualización descargada para su instalación."
