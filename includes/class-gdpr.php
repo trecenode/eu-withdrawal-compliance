@@ -10,7 +10,7 @@ class Trece_WDEU_GDPR {
 
     public static function register_exporter($exporters) {
         $exporters['trece_wdeu'] = [
-            'exporter_friendly_name' => __('Withdrawal Requests', 'trece-withdrawal-eu'),
+            'exporter_friendly_name' => __('Withdrawal Requests', 'trece-euwd-compliance'),
             'callback' => [__CLASS__, 'exporter_callback'],
         ];
         return $exporters;
@@ -18,7 +18,7 @@ class Trece_WDEU_GDPR {
 
     public static function register_eraser($erasers) {
         $erasers['trece_wdeu'] = [
-            'eraser_friendly_name' => __('Withdrawal Requests', 'trece-withdrawal-eu'),
+            'eraser_friendly_name' => __('Withdrawal Requests', 'trece-euwd-compliance'),
             'callback' => [__CLASS__, 'eraser_callback'],
         ];
         return $erasers;
@@ -35,15 +35,15 @@ class Trece_WDEU_GDPR {
                 continue;
             }
             $data = [
-                ['name' => __('Request ID', 'trece-withdrawal-eu'), 'value' => $w['id']],
-                ['name' => __('Order', 'trece-withdrawal-eu'), 'value' => $w['order_number']],
-                ['name' => __('Date Submitted', 'trece-withdrawal-eu'), 'value' => $w['submitted_at']],
-                ['name' => __('Scope', 'trece-withdrawal-eu'), 'value' => $w['scope']],
-                ['name' => __('Status', 'trece-withdrawal-eu'), 'value' => $w['status']],
+                ['name' => __('Request ID', 'trece-euwd-compliance'), 'value' => $w['id']],
+                ['name' => __('Order', 'trece-euwd-compliance'), 'value' => $w['order_number']],
+                ['name' => __('Date Submitted', 'trece-euwd-compliance'), 'value' => $w['submitted_at']],
+                ['name' => __('Scope', 'trece-euwd-compliance'), 'value' => $w['scope']],
+                ['name' => __('Status', 'trece-euwd-compliance'), 'value' => $w['status']],
             ];
             $export_items[] = [
                 'group_id' => 'trece_wdeu',
-                'group_label' => __('Withdrawal Requests', 'trece-withdrawal-eu'),
+                'group_label' => __('Withdrawal Requests', 'trece-euwd-compliance'),
                 'item_id' => 'withdrawal-' . $id,
                 'data' => $data,
             ];
@@ -93,7 +93,7 @@ class Trece_WDEU_GDPR {
     public static function add_privacy_policy_content() {
         if (!function_exists('wp_add_privacy_policy_content')) return;
 
-        $content = '<p>' . __('When you request a withdrawal, we store your name, email address, order details, IP address, and browser user agent. This data is kept as durable proof of your request to comply with consumer protection laws (Directive 2023/2673).', 'trece-withdrawal-eu') . '</p>';
-        wp_add_privacy_policy_content(__('Withdrawal Requests', 'trece-withdrawal-eu'), $content);
+        $content = '<p>' . __('When you request a withdrawal, we store your name, email address, order details, IP address, and browser user agent. This data is kept as durable proof of your request to comply with consumer protection laws (Directive 2023/2673).', 'trece-euwd-compliance') . '</p>';
+        wp_add_privacy_policy_content(__('Withdrawal Requests', 'trece-euwd-compliance'), $content);
     }
 }

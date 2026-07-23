@@ -22,54 +22,63 @@
     <?php endif; ?>
 
     <div class="trece-wdeu-field trece-wdeu-field-required">
-        <label for="customer_name"><?php esc_html_e( 'Full name', 'trece-withdrawal-eu' ); ?></label>
+        <label for="customer_name"><?php esc_html_e( 'Full name', 'trece-euwd-compliance' ); ?></label>
         <input type="text" id="customer_name" name="customer_name" value="<?php echo esc_attr( $_POST['customer_name'] ?? '' ); ?>" required>
     </div>
 
     <div class="trece-wdeu-field trece-wdeu-field-required">
-        <label for="customer_email"><?php esc_html_e( 'Email address', 'trece-withdrawal-eu' ); ?></label>
+        <label for="customer_email"><?php esc_html_e( 'Email address', 'trece-euwd-compliance' ); ?></label>
         <input type="email" id="customer_email" name="customer_email" value="<?php echo esc_attr( $_POST['customer_email'] ?? '' ); ?>" required>
     </div>
 
     <?php if ( $is_woocommerce ) : ?>
         <div class="trece-wdeu-field trece-wdeu-field-required">
-            <label for="order_number"><?php esc_html_e( 'Order number', 'trece-withdrawal-eu' ); ?></label>
+            <label for="order_number"><?php esc_html_e( 'Order number', 'trece-euwd-compliance' ); ?></label>
             <input type="text" id="order_number" name="order_number" value="<?php echo esc_attr( $_POST['order_number'] ?? $prefill_order ); ?>" required>
         </div>
     <?php endif; ?>
 
     <div class="trece-wdeu-field trece-wdeu-field-required">
-        <label for="order_date"><?php esc_html_e( 'Order date', 'trece-withdrawal-eu' ); ?></label>
+        <label for="order_date"><?php esc_html_e( 'Order date', 'trece-euwd-compliance' ); ?></label>
         <input type="date" id="order_date" name="order_date" value="<?php echo esc_attr( $_POST['order_date'] ?? '' ); ?>" required>
     </div>
 
     <div class="trece-wdeu-field">
-        <label><?php esc_html_e( 'Scope', 'trece-withdrawal-eu' ); ?></label>
+        <label><?php esc_html_e( 'Scope', 'trece-euwd-compliance' ); ?></label>
         <div class="trece-wdeu-radio-group">
             <label>
                 <input type="radio" name="scope" value="full" <?php checked( $_POST['scope'] ?? 'full', 'full' ); ?>>
-                <?php esc_html_e( 'Full order', 'trece-withdrawal-eu' ); ?>
+                <?php esc_html_e( 'Full order', 'trece-euwd-compliance' ); ?>
             </label>
             <label>
                 <input type="radio" name="scope" value="partial" <?php checked( $_POST['scope'] ?? '', 'partial' ); ?>>
-                <?php esc_html_e( 'Partial order', 'trece-withdrawal-eu' ); ?>
+                <?php esc_html_e( 'Partial order', 'trece-euwd-compliance' ); ?>
             </label>
         </div>
     </div>
 
     <div class="trece-wdeu-field" id="trece_wdeu_products_wrapper" style="<?php echo (isset($_POST['scope']) && $_POST['scope'] === 'partial') ? '' : 'display:none;'; ?>">
-        <label for="products"><?php esc_html_e( 'Products affected', 'trece-withdrawal-eu' ); ?></label>
+        <label for="products"><?php esc_html_e( 'Products affected', 'trece-euwd-compliance' ); ?></label>
         <textarea id="products" name="products" rows="3"><?php echo esc_textarea( $_POST['products'] ?? '' ); ?></textarea>
     </div>
+
+    <?php if ( ! empty( $show_consumer_check ) ) : ?>
+        <div class="trece-wdeu-checkbox trece-wdeu-field-required">
+            <input type="checkbox" id="consumer_declaration" name="consumer_declaration" value="1" required>
+            <label for="consumer_declaration">
+                <?php esc_html_e( 'I declare that I purchased as a consumer, outside my trade, business or profession.', 'trece-euwd-compliance' ); ?>
+            </label>
+        </div>
+    <?php endif; ?>
 
     <div class="trece-wdeu-checkbox trece-wdeu-field-required">
         <input type="checkbox" id="privacy_policy" name="privacy_policy" value="1" required>
         <label for="privacy_policy">
-            <?php esc_html_e( 'I accept the privacy policy', 'trece-withdrawal-eu' ); ?>
+            <?php esc_html_e( 'I accept the privacy policy', 'trece-euwd-compliance' ); ?>
         </label>
     </div>
 
     <button type="submit" class="trece-wdeu-btn trece-wdeu-btn-primary">
-        <?php esc_html_e( 'Continue to review', 'trece-withdrawal-eu' ); ?>
+        <?php esc_html_e( 'Continue to review', 'trece-euwd-compliance' ); ?>
     </button>
 </form>

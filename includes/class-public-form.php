@@ -17,19 +17,29 @@ class Trece_WDEU_Public_Form {
 	 */
 	private static $pending_token = '';
 
+	/**
+	 * Validation errors raised by handle_submission() (init hook) and consumed
+	 * by render() (shortcode) within the same request.
+	 *
+	 * Kept in memory rather than in a transient: both run in the same PHP
+	 * process, so there is nothing to persist, and the previous session-keyed
+	 * transient collapsed to a single shared key whenever PHP sessions were not
+	 * started — leaking one visitor's errors to the next.
+	 *
+	 * @var string[]
+	 */
+	private static $errors = [];
+
 	public static function init() {
 		add_shortcode( 'trece_withdrawal_form', [ __CLASS__, 'render' ] );
 		add_action( 'init', [ __CLASS__, 'handle_submission' ] );
 	}
 
-	public static function render() {
-		$step = isset( $_POST['trece_wdeu_step'] ) ? intval( $_POST['trece_wdeu_step'] ) : 1;
-		$errors = get_transient( 'trece_wdeu_errors_' . session_id() );
-		if ( ! $errors ) {
-			$errors = [];
-		} else {
-			delete_transient( 'trece_wdeu_errors_' . session_id() );
-		}
+	public static function render( $atts = [] ) {
+		$atts = shortcode_atts( [ 'consumer_check' => '' ], (array) $atts, 'trece_withdrawal_form' );
+
+		$step   = isset( $_POST['trece_wdeu_step'] ) ? intval( $_POST['trece_wdeu_step'] ) : 1;
+		$errors = self::$errors;
 
 		ob_start();
 
@@ -60,6 +70,7 @@ class Trece_WDEU_Public_Form {
                             'scope'          => empty( $classified['excluded'] ) ? 'full' : 'partial',
                             'products'       => $classified['withdrawable'],
                             'excluded_items' => $classified['excluded'],
+                            'deadline_flag'  => self::deadline_passed( $order ),
                         ];
                         
                         $token = wp_generate_password( 32, false );
@@ -86,7 +97,9 @@ class Trece_WDEU_Public_Form {
 			$settings       = Trece_WDEU_Plugin::instance()->get_settings();
 			$prefill_order  = isset( $_GET['order_number'] ) ? sanitize_text_field( $_GET['order_number'] ) : '';
 			$is_woocommerce = Trece_WDEU_Plugin::instance()->is_woocommerce_active();
-			
+
+			$show_consumer_check = self::show_consumer_check( $atts['consumer_check'] );
+
 			include TRECE_WDEU_PATH . 'templates/public-form-step1.php';
             
             echo Trece_WDEU_Annex_Form::render();
@@ -97,28 +110,223 @@ class Trece_WDEU_Public_Form {
 	}
 
 	/**
-	 * Resolve a WooCommerce order from an order number / reference.
+	 * Resolve a WooCommerce order from the reference the customer typed.
+	 *
+	 * Strategies, in order:
+	 *
+	 *   1. `trece_wdeu_pre_resolve_order` filter — short-circuit for numbering
+	 *      schemes computed on the fly (YITH Sequential Order Number, ERP
+	 *      integrations) that store nothing in post meta.
+	 *   2. Lookup across the known order-number meta keys, first match wins.
+	 *      Covers Sequential Order Numbers (free and Pro) and Custom Order
+	 *      Numbers for WooCommerce (Tyche and WPFactory) out of the box.
+	 *   3. Literal ID lookup, accepted only when the order's displayed number
+	 *      matches what was typed — otherwise a store with custom numbering
+	 *      would let a visitor address orders by guessing internal IDs.
 	 *
 	 * @param string $order_number Order number or free-text reference.
 	 *
 	 * @return WC_Order|null Order object, or null if not found / WC inactive.
 	 */
-	private static function resolve_order( $order_number ) {
-		if ( empty( $order_number ) || ! function_exists( 'wc_get_order' ) ) {
+	public static function resolve_order( $order_number ) {
+
+		$order_number = is_scalar( $order_number ) ? trim( (string) $order_number ) : '';
+
+		if ( '' === $order_number || ! function_exists( 'wc_get_order' ) ) {
 			return null;
 		}
 
-		$order_id = apply_filters( 'trece_wdeu_resolve_order_number', 0, $order_number );
-		if ( $order_id ) {
-			return wc_get_order( $order_id ) ?: null;
+		/**
+		 * Short-circuit the order resolver.
+		 *
+		 * Return a WC_Order to accept, false to reject outright, or null
+		 * (default) to fall through to the built-in strategies.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param WC_Order|false|null $pre          Pre-resolved order.
+		 * @param string              $order_number Reference typed by the customer.
+		 */
+		$pre = apply_filters( 'trece_wdeu_pre_resolve_order', null, $order_number );
+
+		if ( $pre instanceof WC_Order ) {
+			return $pre;
 		}
 
-		$orders = wc_get_orders( [ 'limit' => 1, 'meta_key' => '_order_number', 'meta_value' => $order_number ] );
-		if ( ! empty( $orders ) ) {
-			return $orders[0];
+		if ( false === $pre ) {
+			return null;
 		}
 
-		return wc_get_order( $order_number ) ?: null;
+		// Back-compat: the 1.x filter passed an order ID, though the README
+		// documented a WC_Order — accept either.
+		$legacy = apply_filters( 'trece_wdeu_resolve_order_number', 0, $order_number );
+
+		if ( $legacy instanceof WC_Order ) {
+			return $legacy;
+		}
+
+		if ( absint( $legacy ) ) {
+			return wc_get_order( absint( $legacy ) ) ?: null;
+		}
+
+		$order = null;
+
+		// Strategy 1 — custom order-number meta, HPOS-agnostic via wc_get_orders().
+		if ( function_exists( 'wc_get_orders' ) ) {
+
+			/**
+			 * Filter the order-number meta keys checked when matching a typed
+			 * reference, in priority order (first match wins).
+			 *
+			 * @since 1.5.0
+			 *
+			 * @param string[] $meta_keys    Meta keys to try.
+			 * @param string   $order_number Reference typed by the customer.
+			 */
+			$meta_keys = apply_filters(
+				'trece_wdeu_order_number_meta_keys',
+				[
+					'_order_number',
+					'_order_number_formatted',
+					'_alg_wc_full_custom_order_number',
+					'_alg_wc_custom_order_number',
+				],
+				$order_number
+			);
+
+			foreach ( (array) $meta_keys as $meta_key ) {
+
+				$meta_key = (string) $meta_key;
+
+				if ( '' === $meta_key ) {
+					continue;
+				}
+
+				$matches = wc_get_orders(
+					[
+						'limit'      => 1,
+						'meta_key'   => $meta_key,   // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+						'meta_value' => $order_number, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+						'orderby'    => 'date',
+						'order'      => 'DESC',
+						'return'     => 'ids',
+						'status'     => array_keys( wc_get_order_statuses() ),
+					]
+				);
+
+				if ( ! empty( $matches ) ) {
+					$order = wc_get_order( (int) $matches[0] );
+					break;
+				}
+			}
+		}
+
+		// Strategy 2 — literal ID, accepted only if the displayed number matches.
+		if ( ! $order && ctype_digit( $order_number ) ) {
+
+			$candidate = wc_get_order( absint( $order_number ) );
+
+			if ( $candidate ) {
+				$displayed = method_exists( $candidate, 'get_order_number' )
+					? (string) $candidate->get_order_number()
+					: (string) $candidate->get_id();
+
+				if ( trim( $displayed ) === $order_number ) {
+					$order = $candidate;
+				}
+			}
+		}
+
+		/**
+		 * Filter the final resolution result, for auditing or a last-chance override.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param WC_Order|null $order        Resolved order, or null.
+		 * @param string        $order_number Reference typed by the customer.
+		 */
+		return apply_filters( 'trece_wdeu_resolve_order', $order ?: null, $order_number );
+	}
+
+	/**
+	 * Whether unmatched requests are registered as Unverified instead of rejected.
+	 *
+	 * @return bool
+	 */
+	private static function accepts_unmatched() {
+
+		$settings = Trece_WDEU_Plugin::instance()->get_settings();
+
+		/**
+		 * Filter whether a request whose order/email pair cannot be matched is
+		 * accepted and flagged for manual review.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param bool $accept Value from the settings.
+		 */
+		return (bool) apply_filters( 'trece_wdeu_accept_unmatched', ! empty( $settings['accept_unmatched'] ) );
+	}
+
+	/**
+	 * Whether the "I bought as a consumer" self-declaration is shown.
+	 *
+	 * The right of withdrawal protects consumers, not business buyers, but the
+	 * plugin never decides that on its own: a business that cannot tick the box
+	 * self-excludes, and the declaration is stored with the request as proof.
+	 *
+	 * @param string $shortcode_attr Value of the `consumer_check` shortcode attribute.
+	 *
+	 * @return bool
+	 */
+	private static function show_consumer_check( $shortcode_attr = '' ) {
+
+		$settings = Trece_WDEU_Plugin::instance()->get_settings();
+		$show     = ! empty( $settings['consumer_check'] );
+
+		if ( '' !== $shortcode_attr ) {
+			$show = in_array( strtolower( $shortcode_attr ), [ 'yes', '1', 'true' ], true );
+		}
+
+		/**
+		 * Filter whether the consumer self-declaration checkbox is shown.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param bool $show Whether to show the checkbox.
+		 */
+		return (bool) apply_filters( 'trece_wdeu_show_consumer_check', $show );
+	}
+
+	/**
+	 * Whether the advisory withdrawal deadline has already passed for an order.
+	 *
+	 * Only ever a flag for the merchant unless enforcement is set to strict:
+	 * the 14-day period legally runs from delivery, a date the shop cannot
+	 * detect, so rejecting on the order or completion date would turn away
+	 * customers who are still within their legal window.
+	 *
+	 * @param WC_Order $order Order object.
+	 *
+	 * @return bool True when the approximate deadline has passed.
+	 */
+	public static function deadline_passed( $order ) {
+
+		$settings = Trece_WDEU_Plugin::instance()->get_settings();
+
+		$days = intval( $settings['deadline_days'] ) + intval( $settings['grace_days'] );
+		$days = apply_filters( 'trece_wdeu_withdrawal_deadline_days', $days, $order );
+
+		$start_date = ( 'completion_date' === $settings['deadline_basis'] )
+			? $order->get_date_completed()
+			: $order->get_date_created();
+
+		// Not completed yet → the period has not started.
+		if ( ! $start_date ) {
+			return false;
+		}
+
+		return time() > ( $start_date->getTimestamp() + ( $days * DAY_IN_SECONDS ) );
 	}
 
 	/**
@@ -154,10 +362,6 @@ class Trece_WDEU_Public_Form {
 			return;
 		}
 
-		if ( ! session_id() && ! headers_sent() ) {
-			session_start();
-		}
-
 		$step = isset( $_POST['trece_wdeu_step'] ) ? intval( $_POST['trece_wdeu_step'] ) : 1;
 
 		if ( $step === 1 ) {
@@ -173,60 +377,76 @@ class Trece_WDEU_Public_Form {
 			$errors = [];
 
 			if ( empty( $_POST['customer_name'] ) ) {
-				$errors[] = __( 'Full name is required.', 'trece-withdrawal-eu' );
+				$errors[] = __( 'Full name is required.', 'trece-euwd-compliance' );
 			}
 			if ( empty( $_POST['customer_email'] ) || ! is_email( $_POST['customer_email'] ) ) {
-				$errors[] = __( 'Valid email is required.', 'trece-withdrawal-eu' );
+				$errors[] = __( 'Valid email is required.', 'trece-euwd-compliance' );
 			}
 			if ( empty( $_POST['order_date'] ) ) {
-				$errors[] = __( 'Order date is required.', 'trece-withdrawal-eu' );
+				$errors[] = __( 'Order date is required.', 'trece-euwd-compliance' );
 			}
 			if ( empty( $_POST['privacy_policy'] ) ) {
-				$errors[] = __( 'You must accept the privacy policy.', 'trece-withdrawal-eu' );
+				$errors[] = __( 'You must accept the privacy policy.', 'trece-euwd-compliance' );
 			}
+
+			if ( self::show_consumer_check() && empty( $_POST['consumer_declaration'] ) ) {
+				$errors[] = __( 'You must declare that you purchased as a consumer.', 'trece-euwd-compliance' );
+			}
+
+			$order         = null;
+			$unverified    = false;
+			$deadline_flag = false;
 
 			$is_wc = Trece_WDEU_Plugin::instance()->is_woocommerce_active();
 			if ( $is_wc ) {
 				if ( empty( $_POST['order_number'] ) ) {
-					$errors[] = __( 'Order number is required.', 'trece-withdrawal-eu' );
+					$errors[] = __( 'Order number is required.', 'trece-euwd-compliance' );
 				} else {
 					$order_number = sanitize_text_field( $_POST['order_number'] );
 					$email        = sanitize_email( $_POST['customer_email'] );
-					
+
 					$order = self::resolve_order( $order_number );
 
 					if ( ! $order || strtolower( $order->get_billing_email() ) !== strtolower( $email ) ) {
-						$errors[] = __( 'The email address does not match the order.', 'trece-withdrawal-eu' );
-					} elseif ( class_exists( 'Trece_WDEU_WC_Checkout' ) && ! Trece_WDEU_WC_Checkout::country_in_scope( $order->get_billing_country() ) ) {
-						$errors[] = __( 'Withdrawal requests are not available for this order.', 'trece-withdrawal-eu' );
-					} else {
-						// Check deadline
-						$settings = Trece_WDEU_Plugin::instance()->get_settings();
-						$basis    = $settings['deadline_basis'] ?? 'order_date';
-						$days     = intval( $settings['deadline_days'] ?? 14 ) + intval( $settings['grace_days'] ?? 0 );
-						$days     = apply_filters( 'trece_wdeu_withdrawal_deadline_days', $days );
 
-						$start_date = null;
-						if ( $basis === 'completion_date' ) {
-							$start_date = $order->get_date_completed();
+						if ( self::accepts_unmatched() ) {
+							// Register it anyway, flagged for manual review, and
+							// never linked to an order.
+							$order      = null;
+							$unverified = true;
 						} else {
-							$start_date = $order->get_date_created();
+							$errors[] = __( 'The email address does not match the order.', 'trece-euwd-compliance' );
 						}
+					} elseif ( class_exists( 'Trece_WDEU_WC_Checkout' ) && ! Trece_WDEU_WC_Checkout::country_in_scope( $order->get_billing_country() ) ) {
+						$errors[] = __( 'Withdrawal requests are not available for this order.', 'trece-euwd-compliance' );
+					} else {
+						$settings      = Trece_WDEU_Plugin::instance()->get_settings();
+						$deadline_flag = self::deadline_passed( $order );
 
-						if ( $start_date ) {
-							$deadline = $start_date->getTimestamp() + ( $days * DAY_IN_SECONDS );
-							if ( time() > $deadline ) {
-								$errors[] = __( 'The withdrawal period has expired for this order.', 'trece-withdrawal-eu' );
-							}
-						} elseif ( $basis === 'completion_date' ) {
-							// Order not completed yet, deadline hasn't started
+						// Advisory (default): record the flag for the merchant.
+						// Strict: block, for shops whose start date is reliable.
+						if ( $deadline_flag && 'strict' === $settings['deadline_enforcement'] ) {
+							$errors[] = __( 'The withdrawal period has expired for this order.', 'trece-euwd-compliance' );
 						}
 					}
 				}
 			}
 
+			/**
+			 * Filter the validation result before the request proceeds.
+			 *
+			 * Append to `$errors` to reject a submission, e.g. from a captcha
+			 * integration.
+			 *
+			 * @since 1.5.0
+			 *
+			 * @param string[]      $errors Validation errors collected so far.
+			 * @param WC_Order|null $order  Resolved order, or null.
+			 */
+			$errors = (array) apply_filters( 'trece_wdeu_validation_errors', $errors, $order );
+
 			if ( ! empty( $errors ) ) {
-				set_transient( 'trece_wdeu_errors_' . session_id(), $errors, 60 );
+				self::$errors = $errors;
 				// Let the form re-render with errors
 				$_POST['trece_wdeu_step'] = 1;
 			} else {
@@ -235,12 +455,15 @@ class Trece_WDEU_Public_Form {
 				// only ever displays a token minted here, so the order data is
 				// never disclosed to an unauthenticated request.
 				$data = [
-					'customer_name'  => sanitize_text_field( $_POST['customer_name'] ?? '' ),
-					'customer_email' => sanitize_email( $_POST['customer_email'] ?? '' ),
-					'order_number'   => sanitize_text_field( $_POST['order_number'] ?? '' ),
-					'order_date'     => sanitize_text_field( $_POST['order_date'] ?? '' ),
-					'scope'          => sanitize_text_field( $_POST['scope'] ?? 'full' ),
-					'products'       => sanitize_textarea_field( $_POST['products'] ?? '' ),
+					'customer_name'       => sanitize_text_field( $_POST['customer_name'] ?? '' ),
+					'customer_email'      => sanitize_email( $_POST['customer_email'] ?? '' ),
+					'order_number'        => sanitize_text_field( $_POST['order_number'] ?? '' ),
+					'order_date'          => sanitize_text_field( $_POST['order_date'] ?? '' ),
+					'scope'               => sanitize_text_field( $_POST['scope'] ?? 'full' ),
+					'products'            => sanitize_textarea_field( $_POST['products'] ?? '' ),
+					'unverified'          => $unverified,
+					'deadline_flag'       => $deadline_flag,
+					'consumer_declared'   => ! empty( $_POST['consumer_declaration'] ),
 				];
 
 				// WooCommerce: replace free-text products with the order's
@@ -269,7 +492,7 @@ class Trece_WDEU_Public_Form {
 			$data  = get_transient( 'trece_wdeu_token_' . $token );
 
 			if ( ! $data ) {
-				wp_die( __( 'Session expired. Please try again.', 'trece-withdrawal-eu' ) );
+				wp_die( __( 'Session expired. Please try again.', 'trece-euwd-compliance' ) );
 			}
 
 			delete_transient( 'trece_wdeu_token_' . $token );
@@ -278,12 +501,15 @@ class Trece_WDEU_Public_Form {
 			// creating anything, so a leaked or replayed token cannot be used
 			// against an order it does not match. Resolve the order once and
 			// reuse it for $wc_order_id below.
-			$order = Trece_WDEU_Plugin::instance()->is_woocommerce_active()
-				? self::resolve_order( $data['order_number'] ?? '' )
-				: null;
+			//
+			// Unverified requests skip this: they never matched an order in the
+			// first place and are deliberately stored unlinked for manual review.
+			$order = ( ! empty( $data['unverified'] ) || ! Trece_WDEU_Plugin::instance()->is_woocommerce_active() )
+				? null
+				: self::resolve_order( $data['order_number'] ?? '' );
 
 			if ( $order && strtolower( $order->get_billing_email() ) !== strtolower( $data['customer_email'] ?? '' ) ) {
-				wp_die( __( 'This withdrawal request could not be verified.', 'trece-withdrawal-eu' ) );
+				wp_die( __( 'This withdrawal request could not be verified.', 'trece-euwd-compliance' ) );
 			}
 
 			// If the order's lines were classified (structured products array),
@@ -320,17 +546,16 @@ class Trece_WDEU_Public_Form {
 			$data['submitted_at'] = $submitted_at;
 			$data['status']       = 'pending';
 			$data['wc_order_id']  = $wc_order_id;
-			
-			// Calc hash
-			$hash = Trece_WDEU_Email_Service::calculate_hash( $data );
-			$data['receipt_hash'] = $hash;
 
 			$post_id = Trece_WDEU_CPT::create_withdrawal( $data );
 
-			if ( $post_id ) {
+			if ( $post_id && ! is_wp_error( $post_id ) ) {
+
+				// Single source of truth: the hash stored by create_withdrawal(),
+				// so the code the customer sees always matches the one on file.
+				$hash = get_post_meta( $post_id, '_trece_wdeu_receipt_hash', true );
 				Trece_WDEU_Email_Service::send_receipt_email( $post_id );
 				Trece_WDEU_Email_Service::send_admin_notification( $post_id );
-				do_action( 'trece_wdeu_withdrawal_created', $post_id, $data );
 
 				$redirect_url = add_query_arg( [
 					'success' => 1,

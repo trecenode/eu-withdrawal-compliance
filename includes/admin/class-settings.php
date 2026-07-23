@@ -44,6 +44,10 @@ class Trece_WDEU_Settings {
 	/**
 	 * Menu capability.
 	 *
+	 * Deliberately still `manage_options`: the request screens are scoped to
+	 * the roles picked under Permissions, but plugin configuration stays with
+	 * the administrator.
+	 *
 	 * @var string
 	 */
 	const CAPABILITY = 'manage_options';
@@ -77,9 +81,9 @@ class Trece_WDEU_Settings {
 
 		// ── Settings submenu ───────────────────────────────────────────
 		add_submenu_page(
-			'trece-withdrawal-eu',
-			__( 'Settings — Withdrawal EU Law', 'trece-withdrawal-eu' ),
-			__( 'Settings', 'trece-withdrawal-eu' ),
+			'trece-euwd-compliance',
+			__( 'Settings — Withdrawal EU Law Compliance', 'trece-euwd-compliance' ),
+			__( 'Settings', 'trece-euwd-compliance' ),
 			self::CAPABILITY,
 			self::PAGE_SLUG,
 			array( $this, 'render_page' )
@@ -110,49 +114,95 @@ class Trece_WDEU_Settings {
 		);
 
 		// ── Sections ───────────────────────────────────────────────────
-		$this->add_section( 'general', __( 'General', 'trece-withdrawal-eu' ) );
-		$this->add_section( 'applicability', __( 'Applicability (Country)', 'trece-withdrawal-eu' ) );
-		$this->add_section( 'deadline', __( 'Deadline', 'trece-withdrawal-eu' ) );
-		$this->add_section( 'checkout_consents', __( 'Checkout Consents', 'trece-withdrawal-eu' ) );
-		$this->add_section( 'excluded_notices', __( 'Excluded Notices', 'trece-withdrawal-eu' ) );
-		$this->add_section( 'trader_info', __( 'Trader Info (Annex I.B)', 'trece-withdrawal-eu' ) );
-		$this->add_section( 'email', __( 'Email', 'trece-withdrawal-eu' ) );
-		$this->add_section( 'advanced', __( 'Advanced', 'trece-withdrawal-eu' ) );
+		$this->add_section( 'general', __( 'General', 'trece-euwd-compliance' ) );
+		$this->add_section( 'applicability', __( 'Applicability (Country)', 'trece-euwd-compliance' ) );
+		$this->add_section( 'deadline', __( 'Deadline', 'trece-euwd-compliance' ) );
+		$this->add_section( 'checkout_consents', __( 'Checkout Consents', 'trece-euwd-compliance' ) );
+		$this->add_section( 'excluded_notices', __( 'Excluded Notices', 'trece-euwd-compliance' ) );
+		$this->add_section( 'trader_info', __( 'Trader Info (Annex I.B)', 'trece-euwd-compliance' ) );
+		$this->add_section( 'email', __( 'Email', 'trece-euwd-compliance' ) );
+		$this->add_section( 'permissions', __( 'Permissions', 'trece-euwd-compliance' ) );
+		$this->add_section( 'advanced', __( 'Advanced', 'trece-euwd-compliance' ) );
 
 		// ── General ────────────────────────────────────────────────────
-		$this->add_field( 'general', 'withdrawal_page_id', __( 'Withdrawal Page [MANDATORY]', 'trece-withdrawal-eu' ), 'render_page_dropdown' );
+		$this->add_field( 'general', 'withdrawal_page_id', __( 'Withdrawal Page [MANDATORY]', 'trece-euwd-compliance' ), 'render_page_dropdown' );
 
 		// ── Applicability ──────────────────────────────────────────────
-		$this->add_field( 'applicability', 'use_billing_country', __( 'Restrict by billing country [OPTIONAL]', 'trece-withdrawal-eu' ), 'render_checkbox_field' );
-		$this->add_field( 'applicability', 'allowed_countries', __( 'Allowed countries [OPTIONAL]', 'trece-withdrawal-eu' ), 'render_countries_field' );
+		$this->add_field( 'applicability', 'use_billing_country', __( 'Restrict by billing country [OPTIONAL]', 'trece-euwd-compliance' ), 'render_checkbox_field' );
+		$this->add_field( 'applicability', 'allowed_countries', __( 'Allowed countries [OPTIONAL]', 'trece-euwd-compliance' ), 'render_countries_field' );
 
 		// ── Deadline ───────────────────────────────────────────────────
-		$this->add_field( 'deadline', 'deadline_days', __( 'Deadline Days [MANDATORY]', 'trece-withdrawal-eu' ), 'render_number_field' );
-		$this->add_field( 'deadline', 'deadline_basis', __( 'Deadline Basis [RECOMMENDED]', 'trece-withdrawal-eu' ), 'render_deadline_basis_field' );
-		$this->add_field( 'deadline', 'grace_days', __( 'Grace Days [OPTIONAL]', 'trece-withdrawal-eu' ), 'render_number_field' );
+		$this->add_field( 'deadline', 'deadline_days', __( 'Deadline Days [MANDATORY]', 'trece-euwd-compliance' ), 'render_number_field' );
+		$this->add_field( 'deadline', 'deadline_basis', __( 'Deadline Basis [RECOMMENDED]', 'trece-euwd-compliance' ), 'render_deadline_basis_field' );
+		$this->add_field( 'deadline', 'grace_days', __( 'Grace Days [OPTIONAL]', 'trece-euwd-compliance' ), 'render_number_field' );
+		$this->add_field(
+			'deadline',
+			'deadline_enforcement',
+			__( 'Deadline Enforcement [RECOMMENDED]', 'trece-euwd-compliance' ),
+			'render_deadline_enforcement_field',
+			__( 'The 14-day period legally runs from delivery, a date the shop cannot detect, so Advisory only flags late-looking requests for you to review. Switch to Strict only if your start date is reliable (services, digital content, shop pickup).', 'trece-euwd-compliance' )
+		);
 
 		// ── Checkout Consents ──────────────────────────────────────────
-		$this->add_field( 'checkout_consents', 'consent_digital_text', __( 'Digital Content Consent Text [MANDATORY]', 'trece-withdrawal-eu' ), 'render_textarea_field' );
-		$this->add_field( 'checkout_consents', 'consent_service_text', __( 'Service Early Performance Consent Text [MANDATORY]', 'trece-withdrawal-eu' ), 'render_textarea_field' );
+		$this->add_field( 'checkout_consents', 'consent_digital_text', __( 'Digital Content Consent Text [MANDATORY]', 'trece-euwd-compliance' ), 'render_textarea_field' );
+		$this->add_field( 'checkout_consents', 'consent_service_text', __( 'Service Early Performance Consent Text [MANDATORY]', 'trece-euwd-compliance' ), 'render_textarea_field' );
 
 		// ── Excluded Notices ───────────────────────────────────────────
-		$this->add_field( 'excluded_notices', 'show_excluded_notices_on_products', __( 'Show Exclusion Notice on Product Page [RECOMMENDED]', 'trece-withdrawal-eu' ), 'render_checkbox_field' );
-		$this->add_field( 'excluded_notices', 'excluded_notice_other_title', __( 'Other Exclusion Notice Title [RECOMMENDED]', 'trece-withdrawal-eu' ), 'render_text_field' );
-		$this->add_field( 'excluded_notices', 'excluded_notice_other_body', __( 'Other Exclusion Notice Body [RECOMMENDED]', 'trece-withdrawal-eu' ), 'render_textarea_field' );
+		$this->add_field( 'excluded_notices', 'show_excluded_notices_on_products', __( 'Show Exclusion Notice on Product Page [RECOMMENDED]', 'trece-euwd-compliance' ), 'render_checkbox_field' );
+		$this->add_field( 'excluded_notices', 'excluded_notice_other_title', __( 'Other Exclusion Notice Title [RECOMMENDED]', 'trece-euwd-compliance' ), 'render_text_field' );
+		$this->add_field( 'excluded_notices', 'excluded_notice_other_body', __( 'Other Exclusion Notice Body [RECOMMENDED]', 'trece-euwd-compliance' ), 'render_textarea_field' );
 
 		// ── Trader Info ────────────────────────────────────────────────
-		$this->add_field( 'trader_info', 'trader_name', __( 'Trader Name [MANDATORY]', 'trece-withdrawal-eu' ), 'render_text_field' );
-		$this->add_field( 'trader_info', 'trader_address', __( 'Trader Address [MANDATORY]', 'trece-withdrawal-eu' ), 'render_textarea_field' );
-		$this->add_field( 'trader_info', 'trader_email', __( 'Trader Email [MANDATORY]', 'trece-withdrawal-eu' ), 'render_email_field' );
-		$this->add_field( 'trader_info', 'trader_phone', __( 'Trader Phone [OPTIONAL]', 'trece-withdrawal-eu' ), 'render_text_field' );
-		$this->add_field( 'trader_info', 'trader_fax', __( 'Trader Fax [OPTIONAL]', 'trece-withdrawal-eu' ), 'render_text_field' );
+		$this->add_field( 'trader_info', 'trader_name', __( 'Trader Name [MANDATORY]', 'trece-euwd-compliance' ), 'render_text_field' );
+		$this->add_field( 'trader_info', 'trader_address', __( 'Trader Address [MANDATORY]', 'trece-euwd-compliance' ), 'render_textarea_field' );
+		$this->add_field( 'trader_info', 'trader_email', __( 'Trader Email [MANDATORY]', 'trece-euwd-compliance' ), 'render_email_field' );
+		$this->add_field( 'trader_info', 'trader_phone', __( 'Trader Phone [OPTIONAL]', 'trece-euwd-compliance' ), 'render_text_field' );
+		$this->add_field( 'trader_info', 'trader_fax', __( 'Trader Fax [OPTIONAL]', 'trece-euwd-compliance' ), 'render_text_field' );
+
+		// ── Public form ────────────────────────────────────────────────
+		$this->add_field(
+			'general',
+			'consumer_check',
+			__( 'Consumer Self-Declaration [OPTIONAL]', 'trece-euwd-compliance' ),
+			'render_checkbox_field',
+			__( 'Shows a required checkbox where the buyer declares they purchased as a consumer. The right of withdrawal protects consumers, not businesses: a business buyer who cannot tick it self-excludes, and the declaration is stored with the request as proof.', 'trece-euwd-compliance' )
+		);
 
 		// ── Email ──────────────────────────────────────────────────────
-		$this->add_field( 'email', 'admin_email', __( 'Admin Notification Email [MANDATORY]', 'trece-withdrawal-eu' ), 'render_email_field' );
-		$this->add_field( 'email', 'show_in_emails', __( 'Show Withdrawal Link in Order Emails [RECOMMENDED]', 'trece-withdrawal-eu' ), 'render_checkbox_field' );
+		$this->add_field(
+			'email',
+			'admin_email',
+			__( 'Admin Notification Email(s) [MANDATORY]', 'trece-euwd-compliance' ),
+			'render_recipients_field',
+			__( 'One or more addresses, separated by commas.', 'trece-euwd-compliance' )
+		);
+		$this->add_field( 'email', 'email_from_name', __( 'From Name [OPTIONAL]', 'trece-euwd-compliance' ), 'render_text_field' );
+		$this->add_field( 'email', 'email_from_address', __( 'From Address [OPTIONAL]', 'trece-euwd-compliance' ), 'render_email_field' );
+		$this->add_field( 'email', 'show_in_emails', __( 'Show Withdrawal Link in Order Emails [RECOMMENDED]', 'trece-euwd-compliance' ), 'render_checkbox_field' );
+		$empty_falls_back = __( 'Leave empty to use the bundled default text.', 'trece-euwd-compliance' );
+
+		$this->add_field( 'email', 'email_text_accepted', __( 'Accepted Email Text [OPTIONAL]', 'trece-euwd-compliance' ), 'render_textarea_field', $empty_falls_back );
+		$this->add_field( 'email', 'email_text_rejected', __( 'Rejected Email Text [OPTIONAL]', 'trece-euwd-compliance' ), 'render_textarea_field', $empty_falls_back );
+		$this->add_field( 'email', 'email_text_completed', __( 'Completed Email Text [OPTIONAL]', 'trece-euwd-compliance' ), 'render_textarea_field', $empty_falls_back );
+
+		// ── Permissions ────────────────────────────────────────────────
+		$this->add_field(
+			'permissions',
+			'manager_roles',
+			__( 'Roles That Manage Requests [RECOMMENDED]', 'trece-euwd-compliance' ),
+			'render_manager_roles_field',
+			__( 'Requests store personal data (name, email, IP), so pick which roles besides the administrator may view and manage them. The administrator always has access.', 'trece-euwd-compliance' )
+		);
 
 		// ── Advanced ───────────────────────────────────────────────────
-		$this->add_field( 'advanced', 'eligible_statuses', __( 'Eligible Order Statuses [RECOMMENDED]', 'trece-withdrawal-eu' ), 'render_eligible_statuses_field' );
+		$this->add_field( 'advanced', 'eligible_statuses', __( 'Eligible Order Statuses [RECOMMENDED]', 'trece-euwd-compliance' ), 'render_eligible_statuses_field' );
+		$this->add_field(
+			'advanced',
+			'accept_unmatched',
+			__( 'Accept Unmatched Requests [OPTIONAL]', 'trece-euwd-compliance' ),
+			'render_checkbox_field',
+			__( 'When the order number and email do not match any order, register the request anyway flagged as Unverified for manual review, instead of rejecting it upfront. Unverified requests are never linked to an order.', 'trece-euwd-compliance' )
+		);
 	}
 
 	/*
@@ -169,20 +219,20 @@ class Trece_WDEU_Settings {
 	public function render_page() {
 
 		if ( ! current_user_can( self::CAPABILITY ) ) {
-			wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'trece-withdrawal-eu' ) );
+			wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'trece-euwd-compliance' ) );
 		}
 
 		?>
 		<div class="wrap">
-			<h1><?php echo esc_html__( 'Withdrawal EU Law — Settings', 'trece-withdrawal-eu' ); ?></h1>
+			<h1><?php echo esc_html__( 'Withdrawal EU Law Compliance — Settings', 'trece-euwd-compliance' ); ?></h1>
 
 			<div class="notice notice-warning inline" style="margin-bottom:20px;">
 				<p>
-					<strong><?php echo esc_html__( 'Legal Disclaimer', 'trece-withdrawal-eu' ); ?>:</strong>
+					<strong><?php echo esc_html__( 'Legal Disclaimer', 'trece-euwd-compliance' ); ?>:</strong>
 					<?php
 					echo esc_html__(
 						'This plugin provides technical tools to facilitate compliance with EU Directive 2023/2673. It does not constitute legal advice and does not guarantee legal compliance. Please consult a legal advisor.',
-						'trece-withdrawal-eu'
+						'trece-euwd-compliance'
 					);
 					?>
 				</p>
@@ -292,7 +342,7 @@ class Trece_WDEU_Settings {
 			esc_attr( $args['field'] ),
 			esc_attr( self::OPTION_NAME ),
 			checked( $value, true, false ),
-			esc_html__( 'Enabled', 'trece-withdrawal-eu' )
+			esc_html__( 'Enabled', 'trece-euwd-compliance' )
 		);
 	}
 
@@ -311,7 +361,7 @@ class Trece_WDEU_Settings {
 				'name'              => self::OPTION_NAME . '[' . $args['field'] . ']',
 				'id'                => $args['field'],
 				'selected'          => $value,
-				'show_option_none'  => __( '— Select a page —', 'trece-withdrawal-eu' ),
+				'show_option_none'  => __( '— Select a page —', 'trece-euwd-compliance' ),
 				'option_none_value' => 0,
 			)
 		);
@@ -328,8 +378,8 @@ class Trece_WDEU_Settings {
 
 		$value   = $this->get_field_value( $args['field'] );
 		$options = array(
-			'order_date'      => __( 'Order date', 'trece-withdrawal-eu' ),
-			'completion_date' => __( 'Completion date', 'trece-withdrawal-eu' ),
+			'order_date'      => __( 'Order date', 'trece-euwd-compliance' ),
+			'completion_date' => __( 'Completion date', 'trece-euwd-compliance' ),
 		);
 
 		printf(
@@ -351,6 +401,98 @@ class Trece_WDEU_Settings {
 	}
 
 	/**
+	 * Render the deadline enforcement dropdown.
+	 *
+	 * @param array $args Field arguments containing 'field' key.
+	 *
+	 * @return void
+	 */
+	public function render_deadline_enforcement_field( $args ) {
+
+		$value   = $this->get_field_value( $args['field'] );
+		$options = array(
+			'advisory' => __( 'Advisory — flag late requests, never block them', 'trece-euwd-compliance' ),
+			'strict'   => __( 'Strict — block requests past the deadline', 'trece-euwd-compliance' ),
+		);
+
+		printf(
+			'<select id="%1$s" name="%2$s[%1$s]">',
+			esc_attr( $args['field'] ),
+			esc_attr( self::OPTION_NAME )
+		);
+
+		foreach ( $options as $option_value => $label ) {
+			printf(
+				'<option value="%1$s" %2$s>%3$s</option>',
+				esc_attr( $option_value ),
+				selected( $value, $option_value, false ),
+				esc_html( $label )
+			);
+		}
+
+		echo '</select>';
+	}
+
+	/**
+	 * Render the comma-separated notification recipients field.
+	 *
+	 * @param array $args Field arguments containing 'field' key.
+	 *
+	 * @return void
+	 */
+	public function render_recipients_field( $args ) {
+
+		$value = $this->get_field_value( $args['field'] );
+
+		printf(
+			'<input type="text" id="%1$s" name="%2$s[%1$s]" value="%3$s" class="regular-text" />',
+			esc_attr( $args['field'] ),
+			esc_attr( self::OPTION_NAME ),
+			esc_attr( is_array( $value ) ? implode( ', ', $value ) : $value )
+		);
+	}
+
+	/**
+	 * Render the roles multi-checkbox for the Permissions section.
+	 *
+	 * The administrator is shown ticked and disabled: it always keeps access.
+	 *
+	 * @param array $args Field arguments containing 'field' key.
+	 *
+	 * @return void
+	 */
+	public function render_manager_roles_field( $args ) {
+
+		$selected = $this->get_field_value( $args['field'] );
+		$selected = is_array( $selected ) ? $selected : array();
+
+		echo '<fieldset>';
+
+		printf(
+			'<label style="display:block;margin-bottom:4px;"><input type="checkbox" checked disabled /> %s</label>',
+			esc_html__( 'Administrator (always)', 'trece-euwd-compliance' )
+		);
+
+		foreach ( wp_roles()->get_names() as $role_slug => $role_label ) {
+
+			if ( 'administrator' === $role_slug ) {
+				continue;
+			}
+
+			printf(
+				'<label style="display:block;margin-bottom:4px;"><input type="checkbox" name="%1$s[%2$s][]" value="%3$s" %4$s /> %5$s</label>',
+				esc_attr( self::OPTION_NAME ),
+				esc_attr( $args['field'] ),
+				esc_attr( $role_slug ),
+				checked( in_array( $role_slug, $selected, true ), true, false ),
+				esc_html( translate_user_role( $role_label ) )
+			);
+		}
+
+		echo '</fieldset>';
+	}
+
+	/**
 	 * Render the eligible WooCommerce order statuses multi-checkbox.
 	 *
 	 * @param array $args Field arguments containing 'field' key.
@@ -366,11 +508,11 @@ class Trece_WDEU_Settings {
 		}
 
 		$all_statuses = array(
-			'pending'    => __( 'Pending payment', 'trece-withdrawal-eu' ),
-			'processing' => __( 'Processing', 'trece-withdrawal-eu' ),
-			'on-hold'    => __( 'On hold', 'trece-withdrawal-eu' ),
-			'completed'  => __( 'Completed', 'trece-withdrawal-eu' ),
-			'refunded'   => __( 'Refunded', 'trece-withdrawal-eu' ),
+			'pending'    => __( 'Pending payment', 'trece-euwd-compliance' ),
+			'processing' => __( 'Processing', 'trece-euwd-compliance' ),
+			'on-hold'    => __( 'On hold', 'trece-euwd-compliance' ),
+			'completed'  => __( 'Completed', 'trece-euwd-compliance' ),
+			'refunded'   => __( 'Refunded', 'trece-euwd-compliance' ),
 		);
 
 		// Merge WooCommerce registered statuses if available.
@@ -414,7 +556,7 @@ class Trece_WDEU_Settings {
 	public function render_countries_field( $args ) {
 
 		if ( ! function_exists( 'WC' ) || ! WC()->countries ) {
-			echo '<p class="description">' . esc_html__( 'WooCommerce is required for country restrictions.', 'trece-withdrawal-eu' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'WooCommerce is required for country restrictions.', 'trece-euwd-compliance' ) . '</p>';
 			return;
 		}
 
@@ -443,7 +585,7 @@ class Trece_WDEU_Settings {
 		}
 
 		echo '</select>';
-		echo '<p class="description">' . esc_html__( 'Only orders billed to these countries are offered the withdrawal flow. Takes effect only when "Restrict by billing country" is enabled.', 'trece-withdrawal-eu' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Only orders billed to these countries are offered the withdrawal flow. Takes effect only when "Restrict by billing country" is enabled.', 'trece-euwd-compliance' ) . '</p>';
 	}
 
 	/*
@@ -485,6 +627,10 @@ class Trece_WDEU_Settings {
 
 		$clean['grace_days'] = isset( $input['grace_days'] ) ? absint( $input['grace_days'] ) : 0;
 
+		$clean['deadline_enforcement'] = ( isset( $input['deadline_enforcement'] ) && 'strict' === $input['deadline_enforcement'] )
+			? 'strict'
+			: 'advisory';
+
 		// ── Checkout Consents ──────────────────────────────────────────
 		$clean['consent_digital_text'] = isset( $input['consent_digital_text'] )
 			? sanitize_textarea_field( $input['consent_digital_text'] )
@@ -512,9 +658,36 @@ class Trece_WDEU_Settings {
 		$clean['trader_phone']   = isset( $input['trader_phone'] ) ? sanitize_text_field( $input['trader_phone'] ) : '';
 		$clean['trader_fax']     = isset( $input['trader_fax'] ) ? sanitize_text_field( $input['trader_fax'] ) : '';
 
+		// ── Public form ────────────────────────────────────────────────
+		$clean['consumer_check'] = ! empty( $input['consumer_check'] );
+
 		// ── Email ──────────────────────────────────────────────────────
-		$clean['admin_email']    = isset( $input['admin_email'] ) ? sanitize_email( $input['admin_email'] ) : get_option( 'admin_email' );
+		// Several recipients allowed, comma separated. Invalid entries are
+		// dropped; an empty result falls back to the site admin so a
+		// notification is never silently lost.
+		$recipients = array_filter(
+			array_map( 'sanitize_email', array_map( 'trim', explode( ',', (string) ( $input['admin_email'] ?? '' ) ) ) ),
+			'is_email'
+		);
+
+		$clean['admin_email'] = ! empty( $recipients ) ? implode( ', ', $recipients ) : get_option( 'admin_email' );
+
+		$clean['email_from_name']    = isset( $input['email_from_name'] ) ? sanitize_text_field( $input['email_from_name'] ) : '';
+		$clean['email_from_address'] = isset( $input['email_from_address'] ) ? sanitize_email( $input['email_from_address'] ) : '';
+
+		foreach ( array( 'accepted', 'rejected', 'completed' ) as $status ) {
+			$key           = 'email_text_' . $status;
+			$clean[ $key ] = isset( $input[ $key ] ) ? sanitize_textarea_field( $input[ $key ] ) : '';
+		}
+
 		$clean['show_in_emails'] = ! empty( $input['show_in_emails'] );
+
+		// ── Permissions ────────────────────────────────────────────────
+		$all_roles = array_keys( wp_roles()->get_names() );
+
+		$clean['manager_roles'] = ( isset( $input['manager_roles'] ) && is_array( $input['manager_roles'] ) )
+			? array_values( array_intersect( array_map( 'sanitize_key', $input['manager_roles'] ), $all_roles ) )
+			: array();
 
 		// ── Advanced ───────────────────────────────────────────────────
 		if ( isset( $input['eligible_statuses'] ) && is_array( $input['eligible_statuses'] ) ) {
@@ -522,6 +695,8 @@ class Trece_WDEU_Settings {
 		} else {
 			$clean['eligible_statuses'] = array( 'processing', 'completed' );
 		}
+
+		$clean['accept_unmatched'] = ! empty( $input['accept_unmatched'] );
 
 		return $clean;
 	}
@@ -560,16 +735,38 @@ class Trece_WDEU_Settings {
 	 *
 	 * @return void
 	 */
-	private function add_field( $section, $field, $label, $callback ) {
+	private function add_field( $section, $field, $label, $callback, $description = '' ) {
 
 		add_settings_field(
 			'trece_wdeu_field_' . $field,
 			$label,
-			array( $this, $callback ),
+			array( $this, 'render_field' ),
 			self::PAGE_SLUG,
 			'trece_wdeu_section_' . $section,
-			array( 'field' => $field )
+			array(
+				'field'       => $field,
+				'callback'    => $callback,
+				'description' => $description,
+			)
 		);
+	}
+
+	/**
+	 * Render a field through its specific renderer, then its description.
+	 *
+	 * Keeps the per-type renderers free of description handling.
+	 *
+	 * @param array $args Field arguments.
+	 *
+	 * @return void
+	 */
+	public function render_field( $args ) {
+
+		call_user_func( array( $this, $args['callback'] ), $args );
+
+		if ( ! empty( $args['description'] ) ) {
+			echo '<p class="description">' . esc_html( $args['description'] ) . '</p>';
+		}
 	}
 
 	/**

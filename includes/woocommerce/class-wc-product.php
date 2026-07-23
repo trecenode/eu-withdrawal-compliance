@@ -63,14 +63,14 @@ class Trece_WDEU_WC_Product {
 	public static function get_status_options( $include_inherit = false ) {
 
 		$options = array(
-			'standard'        => __( 'Standard (14-day right of withdrawal)', 'trece-withdrawal-eu' ),
-			'digital_content' => __( 'Digital content (Art. 16(m))', 'trece-withdrawal-eu' ),
-			'service_early'   => __( 'Service started early (Art. 14(4)(a))', 'trece-withdrawal-eu' ),
-			'other_article16' => __( 'Other Article 16 exception', 'trece-withdrawal-eu' ),
+			'standard'        => __( 'Standard (14-day right of withdrawal)', 'trece-euwd-compliance' ),
+			'digital_content' => __( 'Digital content (Art. 16(m))', 'trece-euwd-compliance' ),
+			'service_early'   => __( 'Service started early (Art. 14(4)(a))', 'trece-euwd-compliance' ),
+			'other_article16' => __( 'Other Article 16 exception', 'trece-euwd-compliance' ),
 		);
 
 		if ( $include_inherit ) {
-			$options = array( '' => __( 'Inherit from parent', 'trece-withdrawal-eu' ) ) + $options;
+			$options = array( '' => __( 'Inherit from parent', 'trece-euwd-compliance' ) ) + $options;
 		}
 
 		return $options;
@@ -92,8 +92,8 @@ class Trece_WDEU_WC_Product {
 		woocommerce_wp_select(
 			array(
 				'id'          => '_trece_wdeu_withdrawal_status',
-				'label'       => __( 'Withdrawal status', 'trece-withdrawal-eu' ),
-				'description' => __( 'Defines how the right of withdrawal applies to this product under EU consumer law.', 'trece-withdrawal-eu' ),
+				'label'       => __( 'Withdrawal status', 'trece-euwd-compliance' ),
+				'description' => __( 'Defines how the right of withdrawal applies to this product under EU consumer law.', 'trece-euwd-compliance' ),
 				'desc_tip'    => true,
 				'options'     => self::get_status_options(),
 			)
@@ -154,7 +154,7 @@ class Trece_WDEU_WC_Product {
 		?>
 		<div class="form-field">
 			<label for="trece_wdeu_withdrawal_status">
-				<?php esc_html_e( 'Withdrawal status', 'trece-withdrawal-eu' ); ?>
+				<?php esc_html_e( 'Withdrawal status', 'trece-euwd-compliance' ); ?>
 			</label>
 			<select name="_trece_wdeu_withdrawal_status" id="trece_wdeu_withdrawal_status">
 				<?php foreach ( $options as $value => $label ) : ?>
@@ -164,7 +164,7 @@ class Trece_WDEU_WC_Product {
 				<?php endforeach; ?>
 			</select>
 			<p class="description">
-				<?php esc_html_e( 'Defines how the right of withdrawal applies to products in this category. Leave as "Inherit from parent" to use the parent category\'s value.', 'trece-withdrawal-eu' ); ?>
+				<?php esc_html_e( 'Defines how the right of withdrawal applies to products in this category. Leave as "Inherit from parent" to use the parent category\'s value.', 'trece-euwd-compliance' ); ?>
 			</p>
 		</div>
 		<?php
@@ -185,7 +185,7 @@ class Trece_WDEU_WC_Product {
 		<tr class="form-field">
 			<th scope="row">
 				<label for="trece_wdeu_withdrawal_status">
-					<?php esc_html_e( 'Withdrawal status', 'trece-withdrawal-eu' ); ?>
+					<?php esc_html_e( 'Withdrawal status', 'trece-euwd-compliance' ); ?>
 				</label>
 			</th>
 			<td>
@@ -198,7 +198,7 @@ class Trece_WDEU_WC_Product {
 					<?php endforeach; ?>
 				</select>
 				<p class="description">
-					<?php esc_html_e( 'Defines how the right of withdrawal applies to products in this category. Leave as "Inherit from parent" to use the parent category\'s value.', 'trece-withdrawal-eu' ); ?>
+					<?php esc_html_e( 'Defines how the right of withdrawal applies to products in this category. Leave as "Inherit from parent" to use the parent category\'s value.', 'trece-euwd-compliance' ); ?>
 				</p>
 			</td>
 		</tr>
@@ -246,7 +246,30 @@ class Trece_WDEU_WC_Product {
 			return;
 		}
 
-		$status = self::get_product_withdrawal_status( $product->get_id() );
+		self::render_excluded_notice( $product->get_id() );
+	}
+
+	/**
+	 * Echo the exclusion notice for a product, if it applies.
+	 *
+	 * Shared by the WooCommerce hook and the
+	 * `[trece_withdrawal_excluded_notice]` shortcode, which page builders need
+	 * because they render their own product template and never fire
+	 * `woocommerce_single_product_summary`.
+	 *
+	 * @param int $product_id Product ID.
+	 *
+	 * @return void
+	 */
+	public static function render_excluded_notice( $product_id ) {
+
+		$product_id = absint( $product_id );
+
+		if ( ! $product_id ) {
+			return;
+		}
+
+		$status = self::get_product_withdrawal_status( $product_id );
 
 		// Only "other Article 16 exception" products get a product-page notice.
 		// digital_content is handled via the mandatory checkout consent checkbox instead.
@@ -277,7 +300,7 @@ class Trece_WDEU_WC_Product {
 		 * @param string $status  Withdrawal status value.
 		 * @param int    $product_id Product ID.
 		 */
-		$html = apply_filters( 'trece_wdeu_excluded_notice_html', $html, $status, $product->get_id() );
+		$html = apply_filters( 'trece_wdeu_excluded_notice_html', $html, $status, $product_id );
 
 		// Enqueue CSS only when notice is shown.
 		$suffix = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';

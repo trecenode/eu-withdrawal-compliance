@@ -59,6 +59,9 @@ class Trece_WDEU_CPT {
 		'_trece_wdeu_email_sent_at'  => 'datetime',
 		'_trece_wdeu_wc_order_id'    => 'absint',
 		'_trece_wdeu_excluded_items' => 'json',
+		'_trece_wdeu_unverified'     => 'absint',
+		'_trece_wdeu_deadline_flag'  => 'absint',
+		'_trece_wdeu_consumer_declared' => 'absint',
 	);
 
 	/**
@@ -105,18 +108,18 @@ class Trece_WDEU_CPT {
 	public function register_post_type() {
 
 		$labels = array(
-			'name'                  => _x( 'Withdrawal Requests', 'Post type general name', 'trece-withdrawal-eu' ),
-			'singular_name'         => _x( 'Withdrawal Request', 'Post type singular name', 'trece-withdrawal-eu' ),
-			'menu_name'             => _x( 'Withdrawals', 'Admin menu text', 'trece-withdrawal-eu' ),
-			'add_new'               => __( 'Add New', 'trece-withdrawal-eu' ),
-			'add_new_item'          => __( 'Add New Withdrawal Request', 'trece-withdrawal-eu' ),
-			'edit_item'             => __( 'Edit Withdrawal Request', 'trece-withdrawal-eu' ),
-			'new_item'              => __( 'New Withdrawal Request', 'trece-withdrawal-eu' ),
-			'view_item'             => __( 'View Withdrawal Request', 'trece-withdrawal-eu' ),
-			'search_items'          => __( 'Search Withdrawal Requests', 'trece-withdrawal-eu' ),
-			'not_found'             => __( 'No withdrawal requests found.', 'trece-withdrawal-eu' ),
-			'not_found_in_trash'    => __( 'No withdrawal requests found in Trash.', 'trece-withdrawal-eu' ),
-			'all_items'             => __( 'All Requests', 'trece-withdrawal-eu' ),
+			'name'                  => _x( 'Withdrawal Requests', 'Post type general name', 'trece-euwd-compliance' ),
+			'singular_name'         => _x( 'Withdrawal Request', 'Post type singular name', 'trece-euwd-compliance' ),
+			'menu_name'             => _x( 'Withdrawals', 'Admin menu text', 'trece-euwd-compliance' ),
+			'add_new'               => __( 'Add New', 'trece-euwd-compliance' ),
+			'add_new_item'          => __( 'Add New Withdrawal Request', 'trece-euwd-compliance' ),
+			'edit_item'             => __( 'Edit Withdrawal Request', 'trece-euwd-compliance' ),
+			'new_item'              => __( 'New Withdrawal Request', 'trece-euwd-compliance' ),
+			'view_item'             => __( 'View Withdrawal Request', 'trece-euwd-compliance' ),
+			'search_items'          => __( 'Search Withdrawal Requests', 'trece-euwd-compliance' ),
+			'not_found'             => __( 'No withdrawal requests found.', 'trece-euwd-compliance' ),
+			'not_found_in_trash'    => __( 'No withdrawal requests found in Trash.', 'trece-euwd-compliance' ),
+			'all_items'             => __( 'All Requests', 'trece-euwd-compliance' ),
 		);
 
 		$args = array(
@@ -155,7 +158,7 @@ class Trece_WDEU_CPT {
 					'single'            => true,
 					'sanitize_callback' => array( $this, 'sanitize_meta_value' ),
 					'auth_callback'     => function () {
-						return current_user_can( 'manage_options' );
+						return current_user_can( Trece_WDEU_Plugin::CAPABILITY );
 					},
 					'show_in_rest'      => false,
 				)
@@ -209,9 +212,9 @@ class Trece_WDEU_CPT {
 
 		$submitted_at = current_time( 'mysql', true ); // UTC.
 
-		/* translators: %1$s: customer name, %2$s: order number. */
 		$title = sprintf(
-			__( 'Withdrawal – %1$s – %2$s', 'trece-withdrawal-eu' ),
+			/* translators: %1$s: customer name, %2$s: order number. */
+			__( 'Withdrawal – %1$s – %2$s', 'trece-euwd-compliance' ),
 			$customer_name,
 			$order_number
 		);
@@ -243,6 +246,9 @@ class Trece_WDEU_CPT {
 		update_post_meta( $post_id, '_trece_wdeu_email_sent', 0 );
 		update_post_meta( $post_id, '_trece_wdeu_wc_order_id', $wc_order_id );
 		update_post_meta( $post_id, '_trece_wdeu_excluded_items', wp_json_encode( $excluded_items ) );
+		update_post_meta( $post_id, '_trece_wdeu_unverified', empty( $data['unverified'] ) ? 0 : 1 );
+		update_post_meta( $post_id, '_trece_wdeu_deadline_flag', empty( $data['deadline_flag'] ) ? 0 : 1 );
+		update_post_meta( $post_id, '_trece_wdeu_consumer_declared', empty( $data['consumer_declared'] ) ? 0 : 1 );
 
 		// Generate receipt hash.
 		$hash_data = array(
@@ -261,7 +267,7 @@ class Trece_WDEU_CPT {
 		// Audit trail: record submission.
 		self::add_log(
 			$post_id,
-			__( 'Withdrawal request submitted.', 'trece-withdrawal-eu' ),
+			__( 'Withdrawal request submitted.', 'trece-euwd-compliance' ),
 			'request_created',
 			is_user_logged_in() ? 'customer' : 'guest',
 			array( 'ip' => self::get_client_ip() )
@@ -334,13 +340,15 @@ class Trece_WDEU_CPT {
 			$post_id,
 			sprintf(
 				/* translators: 1: old status, 2: new status */
-				__( 'Status changed from "%1$s" to "%2$s".', 'trece-withdrawal-eu' ),
+				__( 'Status changed from "%1$s" to "%2$s".', 'trece-euwd-compliance' ),
 				$old_status ? $old_status : 'pending',
 				$new_status
 			),
 			'status_' . $new_status,
 			'admin',
-			'' !== $comment ? array( 'comment' => $comment ) : array()
+			'' !== $comment
+				? array( 'comment' => $comment, 'user_id' => get_current_user_id() )
+				: array( 'user_id' => get_current_user_id() )
 		);
 
 		// Add WooCommerce order note if linked.
@@ -350,17 +358,18 @@ class Trece_WDEU_CPT {
 			$order = wc_get_order( $wc_order_id );
 
 			if ( $order ) {
-				/* translators: %1$s: old status, %2$s: new status. */
 				$note = sprintf(
-					__( 'Withdrawal request status changed from "%1$s" to "%2$s".', 'trece-withdrawal-eu' ),
-					$old_status,
+					/* translators: %1$d: request ID, %2$s: old status, %3$s: new status. */
+					__( 'Withdrawal request #%1$d status changed from "%2$s" to "%3$s".', 'trece-euwd-compliance' ),
+					$post_id,
+					$old_status ? $old_status : 'pending',
 					$new_status
 				);
 
 				if ( '' !== $comment ) {
 					$note .= ' ' . sprintf(
 						/* translators: %s: admin comment. */
-						__( 'Comment: %s', 'trece-withdrawal-eu' ),
+						__( 'Comment: %s', 'trece-euwd-compliance' ),
 						$comment
 					);
 				}

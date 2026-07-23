@@ -47,21 +47,21 @@ class Trece_WDEU_Admin_Log {
 	 */
 	public function register_menu() {
 		$this->hook = add_menu_page(
-			__( 'Withdrawals', 'trece-withdrawal-eu' ),
-			__( 'Withdrawals', 'trece-withdrawal-eu' ),
-			'manage_options',
-			'trece-withdrawal-eu',
+			__( 'Withdrawals', 'trece-euwd-compliance' ),
+			__( 'Withdrawals', 'trece-euwd-compliance' ),
+			Trece_WDEU_Plugin::CAPABILITY,
+			'trece-euwd-compliance',
 			array( $this, 'render_page' ),
 			'dashicons-shield',
 			56
 		);
 
 		add_submenu_page(
-			'trece-withdrawal-eu',
-			__( 'All Requests', 'trece-withdrawal-eu' ),
-			__( 'All Requests', 'trece-withdrawal-eu' ),
-			'manage_options',
-			'trece-withdrawal-eu',
+			'trece-euwd-compliance',
+			__( 'All Requests', 'trece-euwd-compliance' ),
+			__( 'All Requests', 'trece-euwd-compliance' ),
+			Trece_WDEU_Plugin::CAPABILITY,
+			'trece-euwd-compliance',
 			array( $this, 'render_page' )
 		);
 
@@ -77,7 +77,7 @@ class Trece_WDEU_Admin_Log {
 		add_screen_option(
 			'per_page',
 			array(
-				'label'   => __( 'Requests per page', 'trece-withdrawal-eu' ),
+				'label'   => __( 'Requests per page', 'trece-euwd-compliance' ),
 				'default' => 20,
 				'option'  => 'trece_wdeu_requests_per_page',
 			)
@@ -122,22 +122,22 @@ class Trece_WDEU_Admin_Log {
 
 		?>
 		<div class="wrap">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'Withdrawal Requests', 'trece-withdrawal-eu' ); ?></h1>
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'Withdrawal Requests', 'trece-euwd-compliance' ); ?></h1>
 			<hr class="wp-header-end">
 
 			<?php settings_errors( 'trece_wdeu_bulk' ); ?>
 
 			<form method="get">
-				<input type="hidden" name="page" value="trece-withdrawal-eu" />
+				<input type="hidden" name="page" value="trece-euwd-compliance" />
 
 				<div class="trece-wdeu-filters" style="display:flex;gap:10px;align-items:flex-end;margin:12px 0;">
 					<?php // Status filter. ?>
 					<div>
 						<label for="trece-wdeu-filter-status">
-							<strong><?php esc_html_e( 'Status', 'trece-withdrawal-eu' ); ?></strong>
+							<strong><?php esc_html_e( 'Status', 'trece-euwd-compliance' ); ?></strong>
 						</label><br>
 						<select id="trece-wdeu-filter-status" name="wdeu_status">
-							<option value=""><?php esc_html_e( 'All statuses', 'trece-withdrawal-eu' ); ?></option>
+							<option value=""><?php esc_html_e( 'All statuses', 'trece-euwd-compliance' ); ?></option>
 							<?php
 							$current_status = isset( $_GET['wdeu_status'] ) ? sanitize_text_field( wp_unslash( $_GET['wdeu_status'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 							foreach ( array( 'pending', 'accepted', 'rejected', 'completed' ) as $s ) :
@@ -152,7 +152,7 @@ class Trece_WDEU_Admin_Log {
 					<?php // Date range filter. ?>
 					<div>
 						<label for="trece-wdeu-filter-from">
-							<strong><?php esc_html_e( 'From', 'trece-withdrawal-eu' ); ?></strong>
+							<strong><?php esc_html_e( 'From', 'trece-euwd-compliance' ); ?></strong>
 						</label><br>
 						<input
 							type="date"
@@ -163,7 +163,7 @@ class Trece_WDEU_Admin_Log {
 					</div>
 					<div>
 						<label for="trece-wdeu-filter-to">
-							<strong><?php esc_html_e( 'To', 'trece-withdrawal-eu' ); ?></strong>
+							<strong><?php esc_html_e( 'To', 'trece-euwd-compliance' ); ?></strong>
 						</label><br>
 						<input
 							type="date"
@@ -174,7 +174,7 @@ class Trece_WDEU_Admin_Log {
 					</div>
 
 					<div>
-						<?php submit_button( __( 'Filter', 'trece-withdrawal-eu' ), 'secondary', 'trece_wdeu_filter', false ); ?>
+						<?php submit_button( __( 'Filter', 'trece-euwd-compliance' ), 'secondary', 'trece_wdeu_filter', false ); ?>
 					</div>
 				</div>
 
@@ -210,8 +210,8 @@ class Trece_WDEU_Admin_Log {
 		// Verify nonce.
 		check_admin_referer( 'bulk-withdrawal-requests' );
 
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You do not have permission to perform this action.', 'trece-withdrawal-eu' ) );
+		if ( ! current_user_can( Trece_WDEU_Plugin::CAPABILITY ) ) {
+			wp_die( esc_html__( 'You do not have permission to perform this action.', 'trece-euwd-compliance' ) );
 		}
 
 		$post_ids = isset( $_GET['withdrawal_requests'] ) ? array_map( 'absint', (array) $_GET['withdrawal_requests'] ) : array();
@@ -240,25 +240,13 @@ class Trece_WDEU_Admin_Log {
 				continue;
 			}
 
-			update_post_meta( $post_id, '_trece_wdeu_status', $new_status );
-			update_post_meta( $post_id, '_trece_wdeu_resolved_at', current_time( 'mysql', true ) );
-
-			/**
-			 * Fires when a withdrawal request status is changed.
-			 *
-			 * @since 1.0.0
-			 *
-			 * @param int    $post_id    Withdrawal post ID.
-			 * @param string $new_status New status.
-			 * @param string $old_status Previous status.
-			 */
-			do_action( 'trece_wdeu_status_changed', $post_id, $new_status, $old_status );
-
-			// Send email notification via the email service.
-			if ( class_exists( 'Trece_WDEU_Email_Service' ) ) {
-				$email_service = new Trece_WDEU_Email_Service();
-				$email_service->send_status_change( $post_id, $new_status );
+			// Go through the CPT helper so a bulk change records the same
+			// activity-log entry and WooCommerce order note as a single one.
+			if ( ! Trece_WDEU_CPT::update_status( $post_id, $new_status ) ) {
+				continue;
 			}
+
+			Trece_WDEU_Email_Service::send_status_change( $post_id, $new_status );
 
 			++$count;
 		}
@@ -267,13 +255,13 @@ class Trece_WDEU_Admin_Log {
 			add_settings_error(
 				'trece_wdeu_bulk',
 				'trece_wdeu_bulk_updated',
-				/* translators: 1: number of updated requests, 2: new status */
 				sprintf(
+					/* translators: 1: number of updated requests, 2: new status */
 					_n(
 						'%1$d request marked as %2$s.',
 						'%1$d requests marked as %2$s.',
 						$count,
-						'trece-withdrawal-eu'
+						'trece-euwd-compliance'
 					),
 					$count,
 					$new_status
@@ -324,13 +312,13 @@ class Trece_WDEU_Requests_List_Table extends WP_List_Table {
 	public function get_columns() {
 		return array(
 			'cb'        => '<input type="checkbox" />',
-			'id'        => __( 'ID', 'trece-withdrawal-eu' ),
-			'customer'  => __( 'Customer', 'trece-withdrawal-eu' ),
-			'email'     => __( 'Email', 'trece-withdrawal-eu' ),
-			'order'     => __( 'Order', 'trece-withdrawal-eu' ),
-			'submitted' => __( 'Submitted', 'trece-withdrawal-eu' ),
-			'status'    => __( 'Status', 'trece-withdrawal-eu' ),
-			'hash'      => __( 'Receipt Hash', 'trece-withdrawal-eu' ),
+			'id'        => __( 'ID', 'trece-euwd-compliance' ),
+			'customer'  => __( 'Customer', 'trece-euwd-compliance' ),
+			'email'     => __( 'Email', 'trece-euwd-compliance' ),
+			'order'     => __( 'Order', 'trece-euwd-compliance' ),
+			'submitted' => __( 'Submitted', 'trece-euwd-compliance' ),
+			'status'    => __( 'Status', 'trece-euwd-compliance' ),
+			'hash'      => __( 'Receipt Hash', 'trece-euwd-compliance' ),
 		);
 	}
 
@@ -479,7 +467,7 @@ class Trece_WDEU_Requests_List_Table extends WP_List_Table {
 			case 'id':
 				$view_url = add_query_arg(
 					array(
-						'page'   => 'trece-withdrawal-eu',
+						'page'   => 'trece-euwd-compliance',
 						'action' => 'view',
 						'id'     => $item->ID,
 					),
@@ -532,11 +520,26 @@ class Trece_WDEU_Requests_List_Table extends WP_List_Table {
 			case 'status':
 				$status = get_post_meta( $item->ID, '_trece_wdeu_status', true );
 				$status = $status ? $status : 'pending';
-				return sprintf(
+
+				$output = sprintf(
 					'<span class="trece-wdeu-status trece-wdeu-status-%1$s">%2$s</span>',
 					esc_attr( $status ),
 					esc_html( ucfirst( $status ) )
 				);
+
+				// Review flags: never a rejection, only something to check.
+				if ( get_post_meta( $item->ID, '_trece_wdeu_unverified', true ) ) {
+					$output .= ' <span class="trece-wdeu-flag trece-wdeu-flag-unverified">'
+						. esc_html__( 'Unverified', 'trece-euwd-compliance' ) . '</span>';
+				}
+
+				if ( get_post_meta( $item->ID, '_trece_wdeu_deadline_flag', true ) ) {
+					$output .= ' <span class="trece-wdeu-flag trece-wdeu-flag-deadline" title="'
+						. esc_attr__( 'Submitted after the approximate 14-day window. The period runs from delivery, so verify the real delivery date before deciding.', 'trece-euwd-compliance' ) . '">'
+						. esc_html__( 'Past deadline?', 'trece-euwd-compliance' ) . '</span>';
+				}
+
+				return $output;
 
 			case 'hash':
 				$hash = get_post_meta( $item->ID, '_trece_wdeu_receipt_hash', true );
@@ -563,9 +566,9 @@ class Trece_WDEU_Requests_List_Table extends WP_List_Table {
 	 */
 	public function get_bulk_actions() {
 		return array(
-			'accept'   => __( 'Mark as Accepted', 'trece-withdrawal-eu' ),
-			'reject'   => __( 'Mark as Rejected', 'trece-withdrawal-eu' ),
-			'complete' => __( 'Mark as Completed', 'trece-withdrawal-eu' ),
+			'accept'   => __( 'Mark as Accepted', 'trece-euwd-compliance' ),
+			'reject'   => __( 'Mark as Rejected', 'trece-euwd-compliance' ),
+			'complete' => __( 'Mark as Completed', 'trece-euwd-compliance' ),
 		);
 	}
 
@@ -575,6 +578,6 @@ class Trece_WDEU_Requests_List_Table extends WP_List_Table {
 	 * @since 1.0.0
 	 */
 	public function no_items() {
-		esc_html_e( 'No withdrawal requests found.', 'trece-withdrawal-eu' );
+		esc_html_e( 'No withdrawal requests found.', 'trece-euwd-compliance' );
 	}
 }

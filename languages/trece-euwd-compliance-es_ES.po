@@ -1,0 +1,1280 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Withdrawal EU Law 1.3.0\n"
+"Report-Msgid-Bugs-To: https://13node.com/support\n"
+"Last-Translator: 13Node <info@13node.com>\n"
+"Language-Team: Spanish (Spain) <info@13node.com>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-06-19 00:00+0000\n"
+"PO-Revision-Date: 2026-06-19 00:00+0000\n"
+"Language: es_ES\n"
+"X-Generator: Antigravity\n"
+"X-Domain: trece-euwd-compliance\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Plugin URI of the plugin
+#: trece-euwd-compliance.php
+msgid "https://13node.com/plugins/withdrawal-eu-law"
+msgstr "https://13node.com/plugins/withdrawal-eu-law"
+
+#. Description of the plugin
+#: trece-euwd-compliance.php
+msgid "Implements the EU Directive 2023/2673 electronic withdrawal function for WooCommerce stores. Provides a compliant withdrawal button, consent management, and automated confirmation emails."
+msgstr "Implementa la función de desistimiento electrónico de la Directiva UE 2023/2673 para tiendas WooCommerce. Proporciona un botón de desistimiento conforme, gestión de consentimientos y emails de confirmación automatizados."
+
+#. Author of the plugin
+#: trece-euwd-compliance.php
+msgid "13Node"
+msgstr "13Node"
+
+#. Author URI of the plugin
+#: trece-euwd-compliance.php
+msgid "https://13node.com"
+msgstr "https://13node.com"
+
+#. translators: %s: order number
+#: templates/myaccount-withdrawal.php:73
+#, php-format
+msgid "#%s"
+msgstr "#%s"
+
+#. translators: 1: number of updated requests, 2: new status
+#: includes/admin/class-admin-log.php:260
+#, php-format
+msgid "%1$d request marked as %2$s."
+msgid_plural "%1$d requests marked as %2$s."
+msgstr[0] "%1$d solicitud marcada como %2$s."
+msgstr[1] "%1$d solicitudes marcadas como %2$s."
+
+#: includes/admin/class-admin-detail.php:95
+msgid "&larr; Back to All Requests"
+msgstr "&larr; Volver a todas las solicitudes"
+
+#: templates/annex-form.php:4
+msgid "(Complete and return this form only if you wish to withdraw from the contract)"
+msgstr "(Cumplimente y envíe este formulario solo si desea desistir del contrato)"
+
+#: includes/admin/class-admin-detail.php:372
+msgid "A comment is required when rejecting a request and optional when completing."
+msgstr "Es obligatorio un comentario al rechazar una solicitud y opcional al completarla."
+
+#: includes/admin/class-admin-detail.php:553
+msgid "A comment is required when rejecting a withdrawal request."
+msgstr "Es obligatorio un comentario al rechazar una solicitud de desistimiento."
+
+#: includes/admin/class-admin-detail.php:463
+#: includes/admin/class-admin-export.php:78
+#: includes/woocommerce/class-wc-checkout.php:634
+msgid "Accepted"
+msgstr "Aceptado"
+
+#: templates/myaccount-withdrawal.php:60
+#: templates/myaccount-withdrawal.php:106
+msgid "Action"
+msgstr "Acción"
+
+#: includes/admin/class-admin-detail.php:271
+msgid "Activity Log"
+msgstr "Registro de actividad"
+
+#: includes/admin/class-admin-detail.php:278
+msgid "Actor"
+msgstr "Actor"
+
+#: includes/class-withdrawal-cpt.php:114
+msgid "Add New"
+msgstr "Añadir nueva"
+
+#: includes/class-withdrawal-cpt.php:115
+msgid "Add New Withdrawal Request"
+msgstr "Añadir nueva solicitud de desistimiento"
+
+#: templates/annex-form.php:26
+msgid "Address of consumer(s),"
+msgstr "Dirección del consumidor(es),"
+
+#: includes/admin/class-admin-detail.php:360
+msgid "Admin Comment"
+msgstr "Comentario del administrador"
+
+#: includes/admin/class-settings.php:125
+msgid "Advanced"
+msgstr "Avanzado"
+
+#: includes/admin/class-admin-log.php:61
+#: includes/admin/class-admin-log.php:62
+#: includes/class-withdrawal-cpt.php:122
+msgid "All Requests"
+msgstr "Todas las solicitudes"
+
+#: includes/admin/class-admin-export.php:76
+#: includes/admin/class-admin-log.php:140
+msgid "All statuses"
+msgstr "Todos los estados"
+
+#: includes/admin/class-settings.php:132
+msgid "Allowed countries [OPTIONAL]"
+msgstr "Países permitidos [OPCIONAL]"
+
+#: includes/admin/class-settings.php:118
+msgid "Applicability (Country)"
+msgstr "Aplicabilidad (país)"
+
+#: templates/public-form-step2.php:75
+msgid "Back to edit"
+msgstr "Volver a editar"
+
+#: templates/emails/receipt-confirmation.php:7
+msgid "Below is the complete content of your declaration:"
+msgstr "A continuación se muestra el contenido completo de su declaración:"
+
+#: includes/admin/class-settings.php:120
+msgid "Checkout Consents"
+msgstr "Consentimientos en el pago"
+
+#: includes/admin/class-admin-detail.php:446
+msgid "Checkout Consents (Durable Proof)"
+msgstr "Consentimientos en el pago (prueba duradera)"
+
+#. translators: %s: admin comment.
+#: includes/class-withdrawal-cpt.php:372
+#, php-format
+msgid "Comment: %s"
+msgstr "Comentario: %s"
+
+#: includes/admin/class-admin-export.php:80
+#: includes/admin/class-settings.php:514
+msgid "Completed"
+msgstr "Completado"
+
+#: includes/admin/class-settings.php:382
+msgid "Completion date"
+msgstr "Fecha de finalización"
+
+#: templates/public-form-step2.php:72
+msgid "Confirm withdrawal"
+msgstr "Confirmar desistimiento"
+
+#: includes/admin/class-admin-detail.php:454
+msgid "Consent Text"
+msgstr "Texto de consentimiento"
+
+#: templates/public-form-step1.php:82
+msgid "Continue to review"
+msgstr "Continuar a la revisión"
+
+#: includes/admin/class-admin-detail.php:313
+msgid "Current status:"
+msgstr "Estado actual:"
+
+#: includes/admin/class-admin-log.php:316
+msgid "Customer"
+msgstr "Cliente"
+
+#: includes/admin/class-admin-detail.php:127
+msgid "Customer Details"
+msgstr "Datos del cliente"
+
+#: templates/emails/admin-notification.php:7
+msgid "Customer details:"
+msgstr "Datos del cliente:"
+
+#: templates/annex-form.php:34
+#: templates/myaccount-withdrawal.php:51
+#: templates/myaccount-withdrawal.php:80
+msgid "Date"
+msgstr "Fecha"
+
+#: templates/emails/receipt-confirmation.php:33
+msgid "Date and time of submission (UTC)"
+msgstr "Fecha y hora de envío (UTC)"
+
+#: includes/admin/class-admin-export.php:87
+msgid "Date From"
+msgstr "Fecha desde"
+
+#: includes/class-gdpr.php:40
+msgid "Date Submitted"
+msgstr "Fecha de envío"
+
+#: includes/admin/class-admin-export.php:97
+msgid "Date To"
+msgstr "Fecha hasta"
+
+#: includes/admin/class-settings.php:119
+msgid "Deadline"
+msgstr "Plazo"
+
+#: includes/admin/class-settings.php:136
+msgid "Deadline Basis [RECOMMENDED]"
+msgstr "Base del plazo [RECOMENDADO]"
+
+#: includes/admin/class-settings.php:135
+msgid "Deadline Days [MANDATORY]"
+msgstr "Días de plazo [OBLIGATORIO]"
+
+#: templates/myaccount-withdrawal.php:121
+msgid "Deadline expired"
+msgstr "Plazo expirado"
+
+#: includes/admin/class-admin-detail.php:458
+msgid "Decision"
+msgstr "Decisión"
+
+#: includes/admin/class-admin-detail.php:467
+#: includes/woocommerce/class-wc-checkout.php:635
+msgid "Declined"
+msgstr "Rechazada"
+
+#: includes/woocommerce/class-wc-product.php:167
+#: includes/woocommerce/class-wc-product.php:201
+msgid "Defines how the right of withdrawal applies to products in this category. Leave as \"Inherit from parent\" to use the parent category's value."
+msgstr "Define cómo se aplica el derecho de desistimiento a los productos de esta categoría. Deje «Heredar de la categoría superior» para usar el valor de la categoría superior."
+
+#: includes/woocommerce/class-wc-product.php:96
+msgid "Defines how the right of withdrawal applies to this product under EU consumer law."
+msgstr "Define cómo se aplica el derecho de desistimiento a este producto según la normativa de consumo de la UE."
+
+#: templates/annex-form.php:38
+msgid "Delete as appropriate."
+msgstr "Táchese lo que no proceda."
+
+#: includes/woocommerce/class-wc-product.php:67
+msgid "Digital content (Art. 16(m))"
+msgstr "Contenido digital (art. 16(m))"
+
+#: includes/admin/class-admin-detail.php:413
+msgid "Digital Content Consent"
+msgstr "Consentimiento de contenido digital"
+
+#: includes/woocommerce/class-wc-checkout.php:609
+msgid "Digital Content Consent (Art. 16(m))"
+msgstr "Consentimiento de contenido digital (art. 16(m))"
+
+#: includes/admin/class-settings.php:147
+msgid "Digital Content Consent Text [MANDATORY]"
+msgstr "Texto de consentimiento de contenido digital [OBLIGATORIO]"
+
+#: includes/admin/class-admin-detail.php:414
+msgid "Early Service Commencement Consent"
+msgstr "Consentimiento de inicio anticipado del servicio"
+
+#: includes/class-withdrawal-cpt.php:116
+msgid "Edit Withdrawal Request"
+msgstr "Editar solicitud de desistimiento"
+
+#: includes/admin/class-settings.php:198
+msgid "Eligible Order Statuses [RECOMMENDED]"
+msgstr "Estados de pedido elegibles [RECOMENDADO]"
+
+#: includes/admin/class-admin-detail.php:136
+#: includes/admin/class-admin-log.php:317
+#: includes/admin/class-settings.php:123
+#: templates/emails/admin-notification.php:11
+msgid "Email"
+msgstr "Email"
+
+#: templates/emails/receipt-confirmation.php:12
+#: templates/public-form-step1.php:30
+#: templates/public-form-step2.php:23
+msgid "Email address"
+msgstr "Dirección de email"
+
+#: includes/admin/class-settings.php:345
+msgid "Enabled"
+msgstr "Activado"
+
+#: includes/admin/class-admin-detail.php:277
+msgid "Event"
+msgstr "Evento"
+
+#: templates/emails/receipt-confirmation.php:27
+#: templates/public-form-step2.php:54
+msgid "Excluded from withdrawal (Art. 16)"
+msgstr "Excluido del desistimiento (art. 16)"
+
+#: includes/admin/class-admin-detail.php:248
+msgid "Excluded Items (Art. 16)"
+msgstr "Artículos excluidos (art. 16)"
+
+#: includes/admin/class-settings.php:121
+msgid "Excluded Notices"
+msgstr "Avisos de exclusión"
+
+#: includes/admin/class-admin-export.php:106
+msgid "Export to CSV"
+msgstr "Exportar a CSV"
+
+#: includes/admin/class-admin-export.php:60
+msgid "Export Withdrawal Requests"
+msgstr "Exportar solicitudes de desistimiento"
+
+#: includes/admin/class-admin-export.php:44
+#: includes/admin/class-admin-export.php:45
+msgid "Export Withdrawals"
+msgstr "Exportar desistimientos"
+
+#: includes/admin/class-admin-log.php:177
+msgid "Filter"
+msgstr "Filtrar"
+
+#: includes/admin/class-admin-log.php:155
+msgid "From"
+msgstr "Desde"
+
+#: templates/emails/receipt-confirmation.php:10
+#: templates/public-form-step1.php:25
+#: templates/public-form-step2.php:20
+msgid "Full name"
+msgstr "Nombre completo"
+
+#: includes/class-public-form.php:380
+msgid "Full name is required."
+msgstr "El nombre completo es obligatorio."
+
+#: templates/public-form-step1.php:51
+#: templates/public-form-step2.php:35
+msgid "Full order"
+msgstr "Pedido completo"
+
+#: includes/admin/class-settings.php:117
+msgid "General"
+msgstr "General"
+
+#: includes/admin/class-settings.php:137
+msgid "Grace Days [OPTIONAL]"
+msgstr "Días de gracia [OPCIONAL]"
+
+#: templates/emails/admin-notification.php:2
+#: templates/emails/receipt-confirmation.php:2
+#: templates/emails/status-change.php:2
+msgid "Hello,"
+msgstr "Hola:"
+
+#: templates/public-form-step1.php:77
+msgid "I accept the privacy policy"
+msgstr "Acepto la política de privacidad"
+
+#: includes/class-plugin.php:339
+#: includes/woocommerce/class-wc-checkout.php:62
+#: includes/woocommerce/class-wc-checkout.php:142
+msgid "I consent to the immediate supply of digital content and acknowledge that I will lose my right of withdrawal."
+msgstr "Consiento el suministro inmediato del contenido digital y reconozco que perderé mi derecho de desistimiento."
+
+#: includes/class-plugin.php:343
+#: includes/woocommerce/class-wc-checkout.php:63
+#: includes/woocommerce/class-wc-checkout.php:143
+msgid "I request that the service begins during the withdrawal period and acknowledge that, should I withdraw, I will be liable for the proportionate cost of the service already provided."
+msgstr "Solicito que el servicio comience durante el plazo de desistimiento y reconozco que, si desisto, deberé abonar el coste proporcional del servicio ya prestado."
+
+#: templates/annex-form.php:14
+msgid "I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract of sale of the following goods (*)/for the provision of the following service (*),"
+msgstr "Por la presente le comunico/comunicamos (*) que desisto/desistimos (*) de mi/nuestro (*) contrato de venta de los siguientes bienes (*)/de prestación del siguiente servicio (*),"
+
+#: includes/admin/class-admin-log.php:315
+msgid "ID"
+msgstr "ID"
+
+#: includes/woocommerce/class-wc-product.php:73
+msgid "Inherit from parent"
+msgstr "Heredar de la categoría superior"
+
+#: includes/admin/class-admin-detail.php:538
+msgid "Invalid status selected."
+msgstr "Estado seleccionado no válido."
+
+#: includes/admin/class-admin-detail.php:144
+#: includes/admin/class-admin-detail.php:478
+msgid "IP Address"
+msgstr "Dirección IP"
+
+#: includes/admin/class-admin-detail.php:291
+#: includes/woocommerce/class-wc-checkout.php:643
+msgid "IP:"
+msgstr "IP:"
+
+#: templates/public-form-step2.php:42
+msgid "Items to withdraw"
+msgstr "Artículos a desistir"
+
+#: includes/admin/class-settings.php:231
+msgid "Legal Disclaimer"
+msgstr "Aviso legal"
+
+#: includes/admin/class-admin-log.php:569
+msgid "Mark as Accepted"
+msgstr "Marcar como aceptada"
+
+#: includes/admin/class-admin-log.php:571
+msgid "Mark as Completed"
+msgstr "Marcar como completada"
+
+#: includes/admin/class-admin-log.php:570
+msgid "Mark as Rejected"
+msgstr "Marcar como rechazada"
+
+#: templates/emails/status-change.php:17
+msgid "Message from the shop:"
+msgstr "Mensaje de la tienda:"
+
+#: includes/class-annex-form.php:38
+msgid "Model withdrawal form"
+msgstr "Formulario de desistimiento modelo"
+
+#: includes/admin/class-admin-detail.php:132
+#: templates/emails/admin-notification.php:9
+msgid "Name"
+msgstr "Nombre"
+
+#: templates/annex-form.php:22
+msgid "Name of consumer(s),"
+msgstr "Nombre del consumidor(es),"
+
+#: includes/admin/class-admin-detail.php:342
+msgid "New Status"
+msgstr "Nuevo estado"
+
+#: templates/emails/status-change.php:8
+msgid "New status:"
+msgstr "Nuevo estado:"
+
+#: includes/class-withdrawal-cpt.php:117
+msgid "New Withdrawal Request"
+msgstr "Nueva solicitud de desistimiento"
+
+#: includes/admin/class-admin-detail.php:328
+msgid "No"
+msgstr "No"
+
+#: includes/class-plugin.php:347
+msgid "No right of withdrawal"
+msgstr "Sin derecho de desistimiento"
+
+#: includes/class-withdrawal-cpt.php:121
+msgid "No withdrawal requests found in Trash."
+msgstr "No se encontraron solicitudes de desistimiento en la papelera."
+
+#: includes/admin/class-admin-log.php:581
+#: includes/class-withdrawal-cpt.php:120
+msgid "No withdrawal requests found."
+msgstr "No se encontraron solicitudes de desistimiento."
+
+#: includes/admin/class-settings.php:513
+msgid "On hold"
+msgstr "En espera"
+
+#: includes/admin/class-settings.php:588
+msgid "Only orders billed to these countries are offered the withdrawal flow. Takes effect only when \"Restrict by billing country\" is enabled."
+msgstr "El flujo de desistimiento solo se ofrece a los pedidos facturados a estos países. Solo surte efecto cuando «Restringir por país de facturación» está activado."
+
+#: includes/admin/class-admin-log.php:318
+#: includes/class-gdpr.php:39
+#: templates/myaccount-withdrawal.php:48
+#: templates/myaccount-withdrawal.php:69
+msgid "Order"
+msgstr "Pedido"
+
+#: includes/admin/class-admin-detail.php:188
+msgid "Order Date"
+msgstr "Fecha del pedido"
+
+#: includes/admin/class-settings.php:381
+#: templates/emails/receipt-confirmation.php:18
+#: templates/public-form-step1.php:42
+#: templates/public-form-step2.php:31
+msgid "Order date"
+msgstr "Fecha del pedido"
+
+#: includes/class-public-form.php:386
+msgid "Order date is required."
+msgstr "La fecha del pedido es obligatoria."
+
+#: templates/emails/admin-notification.php:14
+msgid "Order details:"
+msgstr "Detalles del pedido:"
+
+#: includes/admin/class-admin-detail.php:169
+msgid "Order Number"
+msgstr "Número de pedido"
+
+#: templates/emails/admin-notification.php:16
+#: templates/emails/receipt-confirmation.php:15
+#: templates/public-form-step1.php:36
+#: templates/public-form-step2.php:27
+msgid "Order number"
+msgstr "Número de pedido"
+
+#: includes/class-public-form.php:403
+msgid "Order number is required."
+msgstr "El número de pedido es obligatorio."
+
+#: templates/annex-form.php:18
+msgid "Ordered on (*)/received on (*),"
+msgstr "Pedido el (*)/recibido el (*),"
+
+#: includes/woocommerce/class-wc-product.php:69
+msgid "Other Article 16 exception"
+msgstr "Otra excepción del artículo 16"
+
+#: includes/admin/class-settings.php:153
+msgid "Other Exclusion Notice Body [RECOMMENDED]"
+msgstr "Cuerpo del aviso de otra exclusión [RECOMENDADO]"
+
+#: includes/admin/class-settings.php:152
+msgid "Other Exclusion Notice Title [RECOMMENDED]"
+msgstr "Título del aviso de otra exclusión [RECOMENDADO]"
+
+#: templates/public-form-step1.php:55
+#: templates/public-form-step2.php:35
+msgid "Partial order"
+msgstr "Pedido parcial"
+
+#: includes/admin/class-admin-export.php:77
+msgid "Pending"
+msgstr "Pendiente"
+
+#: includes/admin/class-settings.php:511
+msgid "Pending payment"
+msgstr "Pago pendiente"
+
+#: includes/class-annex-form.php:42
+msgid "Print Form"
+msgstr "Imprimir formulario"
+
+#: includes/admin/class-settings.php:512
+msgid "Processing"
+msgstr "Procesando"
+
+#: includes/admin/class-admin-detail.php:204
+msgid "Products Affected"
+msgstr "Productos afectados"
+
+#: templates/emails/receipt-confirmation.php:23
+#: templates/public-form-step1.php:61
+#: templates/public-form-step2.php:65
+msgid "Products affected"
+msgstr "Productos afectados"
+
+#: includes/admin/class-admin-detail.php:234
+#: includes/admin/class-admin-log.php:321
+msgid "Receipt Hash"
+msgstr "Hash del recibo"
+
+#: templates/emails/receipt-confirmation.php:35
+msgid "Receipt hash (SHA-256)"
+msgstr "Hash del recibo (SHA-256)"
+
+#: templates/public-form-success.php:9
+msgid "Receipt hash (SHA-256):"
+msgstr "Hash del recibo (SHA-256):"
+
+#: includes/admin/class-settings.php:515
+msgid "Refunded"
+msgstr "Reembolsado"
+
+#: includes/admin/class-admin-export.php:79
+msgid "Rejected"
+msgstr "Rechazado"
+
+#: includes/admin/class-admin-detail.php:164
+msgid "Request Details"
+msgstr "Detalles de la solicitud"
+
+#: includes/class-gdpr.php:38
+msgid "Request ID"
+msgstr "ID de la solicitud"
+
+#: includes/admin/class-admin-log.php:80
+msgid "Requests per page"
+msgstr "Solicitudes por página"
+
+#: includes/admin/class-admin-detail.php:369
+msgid "Required when rejecting a request."
+msgstr "Obligatorio al rechazar una solicitud."
+
+#: includes/admin/class-settings.php:131
+msgid "Restrict by billing country [OPTIONAL]"
+msgstr "Restringir por país de facturación [OPCIONAL]"
+
+#: includes/woocommerce/class-wc-orders.php:162
+msgid "Review request"
+msgstr "Revisar solicitud"
+
+#: templates/public-form-step2.php:9
+msgid "Review your withdrawal request"
+msgstr "Revise su solicitud de desistimiento"
+
+#: includes/class-shortcodes.php:15
+#: includes/woocommerce/class-wc-emails.php:151
+#: includes/woocommerce/class-wc-emails.php:192
+msgid "Right of Withdrawal"
+msgstr "Derecho de desistimiento"
+
+#: includes/woocommerce/class-wc-myaccount.php:133
+#: includes/woocommerce/class-wc-myaccount.php:141
+#: trece-euwd-compliance.php:107
+msgid "Right of withdrawal"
+msgstr "Derecho de desistimiento"
+
+#: includes/admin/class-admin-detail.php:200
+#: includes/class-gdpr.php:41
+#: templates/emails/admin-notification.php:18
+#: templates/emails/receipt-confirmation.php:20
+#: templates/public-form-step1.php:47
+#: templates/public-form-step2.php:34
+msgid "Scope"
+msgstr "Alcance"
+
+#: includes/class-withdrawal-cpt.php:119
+msgid "Search Withdrawal Requests"
+msgstr "Buscar solicitudes de desistimiento"
+
+#: includes/admin/class-admin-detail.php:517
+#: includes/admin/class-admin-export.php:136
+msgid "Security check failed."
+msgstr "Error en la comprobación de seguridad."
+
+#: includes/woocommerce/class-wc-checkout.php:610
+msgid "Service Early Consent (Art. 14(4)(a))"
+msgstr "Consentimiento de servicio anticipado (art. 14(4)(a))"
+
+#: includes/admin/class-settings.php:148
+msgid "Service Early Performance Consent Text [MANDATORY]"
+msgstr "Texto de consentimiento de ejecución anticipada del servicio [OBLIGATORIO]"
+
+#: includes/woocommerce/class-wc-product.php:68
+msgid "Service started early (Art. 14(4)(a))"
+msgstr "Servicio iniciado anticipadamente (art. 14(4)(a))"
+
+#: includes/class-public-form.php:495
+msgid "Session expired. Please try again."
+msgstr "La sesión ha expirado. Inténtelo de nuevo."
+
+#: includes/admin/class-settings.php:86
+#: trece-euwd-compliance.php:234
+msgid "Settings"
+msgstr "Ajustes"
+
+#: includes/admin/class-settings.php:151
+msgid "Show Exclusion Notice on Product Page [RECOMMENDED]"
+msgstr "Mostrar aviso de exclusión en la página del producto [RECOMENDADO]"
+
+#: includes/admin/class-settings.php:181
+msgid "Show Withdrawal Link in Order Emails [RECOMMENDED]"
+msgstr "Mostrar enlace de desistimiento en los emails de pedido [RECOMENDADO]"
+
+#: templates/annex-form.php:30
+msgid "Signature of consumer(s) (only if this form is notified on paper),"
+msgstr "Firma del consumidor(es) (solo si el presente formulario se notifica en papel),"
+
+#: includes/woocommerce/class-wc-product.php:66
+msgid "Standard (14-day right of withdrawal)"
+msgstr "Estándar (derecho de desistimiento de 14 días)"
+
+#: includes/admin/class-admin-detail.php:310
+#: includes/admin/class-admin-export.php:71
+#: includes/admin/class-admin-log.php:137
+#: includes/admin/class-admin-log.php:320
+#: includes/class-gdpr.php:42
+#: templates/myaccount-withdrawal.php:54
+#: templates/myaccount-withdrawal.php:88
+msgid "Status"
+msgstr "Estado"
+
+#. translators: 1: old status, 2: new status
+#: includes/class-withdrawal-cpt.php:343
+#, php-format
+msgid "Status changed from \"%1$s\" to \"%2$s\"."
+msgstr "Estado cambiado de «%1$s» a «%2$s»."
+
+#: includes/woocommerce/class-wc-checkout.php:641
+msgid "Status:"
+msgstr "Estado:"
+
+#: includes/woocommerce/class-wc-emails.php:169
+msgid "Submit a withdrawal request"
+msgstr "Enviar una solicitud de desistimiento"
+
+#: includes/admin/class-admin-log.php:319
+msgid "Submitted"
+msgstr "Enviada"
+
+#: includes/admin/class-admin-detail.php:222
+msgid "Submitted At (UTC)"
+msgstr "Enviada el (UTC)"
+
+#: templates/emails/receipt-confirmation.php:44
+#: templates/emails/status-change.php:23
+msgid "Thank you,"
+msgstr "Gracias,"
+
+#: includes/class-public-form.php:418
+msgid "The email address does not match the order."
+msgstr "La dirección de email no coincide con el pedido."
+
+#: includes/admin/class-admin-export.php:113
+msgid "The exported CSV includes all meta fields and is protected against spreadsheet formula injection."
+msgstr "El CSV exportado incluye todos los campos meta y está protegido contra la inyección de fórmulas en hojas de cálculo."
+
+#. translators: %d: request ID.
+#: templates/emails/status-change.php:5
+#, php-format
+msgid "The status of your withdrawal request (#%d) has been updated."
+msgstr "El estado de su solicitud de desistimiento (#%d) ha sido actualizado."
+
+#: includes/class-public-form.php:429
+msgid "The withdrawal period has expired for this order."
+msgstr "El periodo de desistimiento ha expirado para este pedido."
+
+#: templates/public-form-success.php:11
+msgid "This cryptographic hash ensures the integrity of your request. A confirmation has been sent to your email address."
+msgstr "Este hash criptográfico garantiza la integridad de su solicitud. Se ha enviado una confirmación a su dirección de email."
+
+#: templates/emails/receipt-confirmation.php:39
+msgid "This cryptographic hash is provided as a durable medium proof of your request. It can be recomputed from the exact data fields submitted if a dispute arises."
+msgstr "Este hash criptográfico se proporciona como prueba en soporte duradero de su solicitud. Puede recalcularse a partir de los datos exactos enviados en caso de litigio."
+
+#: includes/woocommerce/class-wc-orders.php:160
+msgid "This order has a withdrawal request pending review."
+msgstr "Este pedido tiene una solicitud de desistimiento pendiente de revisión."
+
+#: includes/admin/class-settings.php:233
+msgid "This plugin provides technical tools to facilitate compliance with EU Directive 2023/2673. It does not constitute legal advice and does not guarantee legal compliance. Please consult a legal advisor."
+msgstr "Este plugin proporciona herramientas técnicas para facilitar el cumplimiento de la Directiva UE 2023/2673. No constituye asesoramiento legal ni garantiza el cumplimiento legal. Consulte a un asesor jurídico."
+
+#: includes/class-plugin.php:348
+msgid "This product is exempt from the right of withdrawal under Article 16 of Directive 2011/83/EU."
+msgstr "Este producto está exento del derecho de desistimiento conforme al artículo 16 de la Directiva 2011/83/UE."
+
+#: includes/admin/class-admin-detail.php:474
+msgid "Timestamp"
+msgstr "Marca de tiempo"
+
+#: includes/woocommerce/class-wc-checkout.php:642
+msgid "Timestamp:"
+msgstr "Marca de tiempo:"
+
+#: includes/admin/class-admin-log.php:166
+#: templates/annex-form.php:6
+msgid "To"
+msgstr "Hasta"
+
+#: includes/admin/class-settings.php:157
+msgid "Trader Address [MANDATORY]"
+msgstr "Dirección del comerciante [OBLIGATORIO]"
+
+#: includes/admin/class-settings.php:158
+msgid "Trader Email [MANDATORY]"
+msgstr "Email del comerciante [OBLIGATORIO]"
+
+#: includes/admin/class-settings.php:160
+msgid "Trader Fax [OPTIONAL]"
+msgstr "Fax del comerciante [OPCIONAL]"
+
+#: includes/admin/class-settings.php:122
+msgid "Trader Info (Annex I.B)"
+msgstr "Información del comerciante (Anexo I.B)"
+
+#: includes/admin/class-settings.php:156
+msgid "Trader Name [MANDATORY]"
+msgstr "Nombre del comerciante [OBLIGATORIO]"
+
+#: includes/admin/class-settings.php:159
+msgid "Trader Phone [OPTIONAL]"
+msgstr "Teléfono del comerciante [OPCIONAL]"
+
+#: includes/woocommerce/class-wc-emails.php:165
+msgid "Under EU consumer law, you have the right to withdraw from this purchase within the statutory withdrawal period. To exercise your right of withdrawal, please use the link below."
+msgstr "Según la normativa de consumo de la UE, tiene derecho a desistir de esta compra dentro del plazo legal de desistimiento. Para ejercer su derecho de desistimiento, utilice el enlace de abajo."
+
+#: includes/woocommerce/class-wc-emails.php:193
+msgid "Under EU consumer law, you have the right to withdraw from this purchase within the statutory withdrawal period. To exercise your right of withdrawal, please visit the following link:"
+msgstr "Según la normativa de consumo de la UE, tiene derecho a desistir de esta compra dentro del plazo legal de desistimiento. Para ejercer su derecho de desistimiento, visite el siguiente enlace:"
+
+#: includes/admin/class-admin-detail.php:378
+msgid "Update Status"
+msgstr "Actualizar estado"
+
+#: includes/admin/class-admin-detail.php:148
+#: includes/admin/class-admin-detail.php:482
+msgid "User Agent"
+msgstr "Agente de usuario"
+
+#: includes/woocommerce/class-wc-checkout.php:644
+msgid "User Agent:"
+msgstr "Agente de usuario:"
+
+#: includes/class-public-form.php:383
+msgid "Valid email is required."
+msgstr "Es obligatorio un email válido."
+
+#: templates/myaccount-withdrawal.php:111
+msgid "View request"
+msgstr "Ver solicitud"
+
+#: includes/class-withdrawal-cpt.php:118
+msgid "View Withdrawal Request"
+msgstr "Ver solicitud de desistimiento"
+
+#. translators: %s: site name.
+#: templates/emails/receipt-confirmation.php:5
+#, php-format
+msgid "We have received your request to withdraw from the contract with %s."
+msgstr "Hemos recibido su solicitud de desistimiento del contrato con %s."
+
+#: templates/public-form-success.php:14
+msgid "We will process your request and issue the refund within 14 days of confirmation."
+msgstr "Procesaremos su solicitud y emitiremos el reembolso en un plazo de 14 días desde la confirmación."
+
+#: templates/emails/receipt-confirmation.php:42
+msgid "We will process your request shortly. You will be notified when the status changes."
+msgstr "Procesaremos su solicitud en breve. Se le notificará cuando cambie el estado."
+
+#: includes/admin/class-admin-detail.php:276
+msgid "When (UTC)"
+msgstr "Cuándo (UTC)"
+
+#: includes/class-gdpr.php:96
+msgid "When you request a withdrawal, we store your name, email address, order details, IP address, and browser user agent. This data is kept as durable proof of your request to comply with consumer protection laws (Directive 2023/2673)."
+msgstr "Cuando solicita un desistimiento, almacenamos su nombre, dirección de email, datos del pedido, dirección IP y agente de usuario del navegador. Estos datos se conservan como prueba duradera de su solicitud para cumplir con la normativa de protección al consumidor (Directiva 2023/2673)."
+
+#: includes/woocommerce/class-wc-myaccount.php:73
+#: templates/myaccount-withdrawal.php:117
+msgid "Withdraw"
+msgstr "Desistir"
+
+#: includes/woocommerce/class-wc-orders.php:187
+#: includes/woocommerce/class-wc-orders.php:193
+#: templates/myaccount-withdrawal.php:57
+#: templates/myaccount-withdrawal.php:94
+msgid "Withdrawal"
+msgstr "Desistimiento"
+
+#. translators: %s: site name.
+#: includes/class-email-service.php:58
+#, php-format
+msgid "Withdrawal confirmation — %s"
+msgstr "Confirmación de desistimiento — %s"
+
+#: includes/woocommerce/class-wc-checkout.php:624
+msgid "Withdrawal Consents"
+msgstr "Consentimientos de desistimiento"
+
+#: includes/admin/class-settings.php:128
+msgid "Withdrawal Page [MANDATORY]"
+msgstr "Página de desistimiento [OBLIGATORIO]"
+
+#: includes/class-withdrawal-cpt.php:112
+msgctxt "Post type singular name"
+msgid "Withdrawal Request"
+msgstr "Solicitud de desistimiento"
+
+#. translators: %1$d: request ID, %2$s: old status, %3$s: new status.
+#: includes/class-withdrawal-cpt.php:363
+#, php-format
+msgid "Withdrawal request #%1$d status changed from \"%2$s\" to \"%3$s\"."
+msgstr "El estado de la solicitud de desistimiento n.º %1$d cambió de «%2$s» a «%3$s»."
+
+#. translators: %d: withdrawal request ID
+#: includes/admin/class-admin-detail.php:89
+#, php-format
+msgid "Withdrawal Request #%d"
+msgstr "Solicitud de desistimiento n.º %d"
+
+#. translators: %d: withdrawal request ID
+#: includes/woocommerce/class-wc-orders.php:312
+#, php-format
+msgid "Withdrawal request accepted (#%d)."
+msgstr "Solicitud de desistimiento aceptada (#%d)."
+
+#. translators: %d: withdrawal request ID
+#: includes/woocommerce/class-wc-orders.php:330
+#, php-format
+msgid "Withdrawal request completed (#%d)."
+msgstr "Solicitud de desistimiento completada (#%d)."
+
+#: includes/admin/class-admin-detail.php:47
+msgid "Withdrawal request not found."
+msgstr "Solicitud de desistimiento no encontrada."
+
+#: includes/woocommerce/class-wc-orders.php:101
+msgid "withdrawal request pending review"
+msgid_plural "withdrawal requests pending review"
+msgstr[0] "solicitud de desistimiento pendiente de revisión"
+msgstr[1] "solicitudes de desistimiento pendientes de revisión"
+
+#. translators: %d: withdrawal request ID
+#: includes/woocommerce/class-wc-orders.php:304
+#, php-format
+msgid "Withdrawal request received (#%d)."
+msgstr "Solicitud de desistimiento recibida (#%d)."
+
+#. translators: 1: withdrawal request ID, 2: rejection comment
+#: includes/woocommerce/class-wc-orders.php:321
+#, php-format
+msgid "Withdrawal request rejected (#%1$d): %2$s"
+msgstr "Solicitud de desistimiento rechazada (#%1$d): %2$s"
+
+#: includes/class-withdrawal-cpt.php:270
+msgid "Withdrawal request submitted."
+msgstr "Solicitud de desistimiento enviada."
+
+#: includes/admin/class-admin-log.php:125
+#: includes/class-gdpr.php:13
+#: includes/class-gdpr.php:21
+#: includes/class-gdpr.php:46
+#: includes/class-gdpr.php:97
+msgid "Withdrawal Requests"
+msgstr "Solicitudes de desistimiento"
+
+#: includes/class-withdrawal-cpt.php:111
+msgctxt "Post type general name"
+msgid "Withdrawal Requests"
+msgstr "Solicitudes de desistimiento"
+
+#: includes/class-public-form.php:421
+msgid "Withdrawal requests are not available for this order."
+msgstr "Las solicitudes de desistimiento no están disponibles para este pedido."
+
+#: includes/woocommerce/class-wc-product.php:95
+#: includes/woocommerce/class-wc-product.php:157
+#: includes/woocommerce/class-wc-product.php:188
+msgid "Withdrawal status"
+msgstr "Estado del desistimiento"
+
+#. translators: %1$s: customer name, %2$s: order number.
+#: includes/class-withdrawal-cpt.php:217
+#, php-format
+msgid "Withdrawal – %1$s – %2$s"
+msgstr "Desistimiento – %1$s – %2$s"
+
+#: includes/admin/class-admin-log.php:50
+#: includes/admin/class-admin-log.php:51
+#: trece-euwd-compliance.php:239
+msgid "Withdrawals"
+msgstr "Desistimientos"
+
+#: includes/class-withdrawal-cpt.php:113
+msgctxt "Admin menu text"
+msgid "Withdrawals"
+msgstr "Desistimientos"
+
+#: includes/admin/class-settings.php:559
+msgid "WooCommerce is required for country restrictions."
+msgstr "Se requiere WooCommerce para las restricciones por país."
+
+#: includes/admin/class-admin-detail.php:323
+msgid "Yes"
+msgstr "Sí"
+
+#: templates/emails/admin-notification.php:30
+msgid "You can review and process this request in the WordPress admin:"
+msgstr "Puede revisar y procesar esta solicitud en el administrador de WordPress:"
+
+#: includes/admin/class-admin-export.php:141
+msgid "You do not have permission to export data."
+msgstr "No tiene permiso para exportar datos."
+
+#: includes/admin/class-admin-detail.php:522
+#: includes/admin/class-admin-log.php:214
+msgid "You do not have permission to perform this action."
+msgstr "No tiene permiso para realizar esta acción."
+
+#: includes/admin/class-settings.php:222
+msgid "You do not have sufficient permissions to access this page."
+msgstr "No tiene permisos suficientes para acceder a esta página."
+
+#: templates/myaccount-withdrawal.php:39
+msgid "You have no orders eligible for withdrawal."
+msgstr "No tiene pedidos elegibles para desistimiento."
+
+#: includes/class-public-form.php:389
+msgid "You must accept the privacy policy."
+msgstr "Debe aceptar la política de privacidad."
+
+#: includes/woocommerce/class-wc-checkout.php:245
+#: includes/woocommerce/class-wc-checkout.php:375
+msgid "You must consent to the digital content terms to proceed."
+msgstr "Debe aceptar los términos de contenido digital para continuar."
+
+#: includes/woocommerce/class-wc-myaccount.php:167
+msgid "You need to be logged in to view this page."
+msgstr "Debe iniciar sesión para ver esta página."
+
+#. translators: %d: request ID.
+#: templates/public-form-success.php:6
+#, php-format
+msgid "Your request reference number is #%d."
+msgstr "Su número de referencia de solicitud es #%d."
+
+#: templates/public-form-success.php:4
+msgid "Your withdrawal request has been submitted successfully."
+msgstr "Su solicitud de desistimiento ha sido enviada correctamente."
+
+#: includes/admin/class-settings.php:364
+msgid "— Select a page —"
+msgstr "— Seleccione una página —"
+
+#: includes/admin/class-admin-detail.php:104
+msgid "Unverified request."
+msgstr "Solicitud no verificada."
+
+#: includes/admin/class-admin-detail.php:105
+msgid "The order number and email did not match any order in this shop, so the request is not linked to one. Check it against your records before deciding."
+msgstr "El número de pedido y el correo electrónico no coinciden con ningún pedido de esta tienda, así que la solicitud no está vinculada a ninguno. Compruébala con tus registros antes de decidir."
+
+#: includes/admin/class-admin-detail.php:113
+msgid "Submitted after the approximate withdrawal window."
+msgstr "Enviada después del plazo de desistimiento aproximado."
+
+#: includes/admin/class-admin-detail.php:114
+msgid "This is an advisory flag, not a rejection: the 14-day period legally runs from delivery, which the shop verifies. Check the real delivery date (for example from the carrier tracking) before deciding."
+msgstr "Es un aviso, no un rechazo: legalmente el plazo de 14 días empieza a contar desde la entrega, que verifica la tienda. Comprueba la fecha real de entrega (por ejemplo, en el seguimiento del transportista) antes de decidir."
+
+#: includes/admin/class-admin-detail.php:153
+msgid "Consumer Declaration"
+msgstr "Declaración de consumidor"
+
+#: includes/admin/class-admin-detail.php:154
+msgid "Declared the purchase was made as a consumer."
+msgstr "Declaró haber comprado en calidad de consumidor."
+
+#: includes/admin/class-admin-detail.php:320
+msgid "Email sent:"
+msgstr "Correo enviado:"
+
+#: includes/admin/class-admin-log.php:533
+msgid "Unverified"
+msgstr "No verificada"
+
+#: includes/admin/class-admin-log.php:538
+msgid "Submitted after the approximate 14-day window. The period runs from delivery, so verify the real delivery date before deciding."
+msgstr "Enviada después del plazo aproximado de 14 días. El plazo cuenta desde la entrega, así que verifica la fecha real de entrega antes de decidir."
+
+#: includes/admin/class-admin-log.php:539
+msgid "Past deadline?"
+msgstr "¿Fuera de plazo?"
+
+#: includes/admin/class-settings.php:124
+msgid "Permissions"
+msgstr "Permisos"
+
+#: includes/admin/class-settings.php:141
+msgid "Deadline Enforcement [RECOMMENDED]"
+msgstr "Aplicación del plazo [RECOMENDADO]"
+
+#: includes/admin/class-settings.php:143
+msgid "The 14-day period legally runs from delivery, a date the shop cannot detect, so Advisory only flags late-looking requests for you to review. Switch to Strict only if your start date is reliable (services, digital content, shop pickup)."
+msgstr "Legalmente el plazo de 14 días cuenta desde la entrega, una fecha que la tienda no puede detectar, así que el modo Informativo se limita a marcar las solicitudes que parecen fuera de plazo para que las revises. Cambia a Estricto solo si tu fecha de inicio es fiable (servicios, contenido digital, recogida en tienda)."
+
+#: includes/admin/class-settings.php:166
+msgid "Consumer Self-Declaration [OPTIONAL]"
+msgstr "Autodeclaración de consumidor [OPCIONAL]"
+
+#: includes/admin/class-settings.php:168
+msgid "Shows a required checkbox where the buyer declares they purchased as a consumer. The right of withdrawal protects consumers, not businesses: a business buyer who cannot tick it self-excludes, and the declaration is stored with the request as proof."
+msgstr "Muestra una casilla obligatoria en la que el comprador declara haber comprado como consumidor. El derecho de desistimiento protege a los consumidores, no a las empresas: un comprador profesional que no pueda marcarla se autoexcluye, y la declaración se guarda con la solicitud como prueba."
+
+#: includes/admin/class-settings.php:175
+msgid "Admin Notification Email(s) [MANDATORY]"
+msgstr "Correo(s) de notificación al administrador [OBLIGATORIO]"
+
+#: includes/admin/class-settings.php:177
+msgid "One or more addresses, separated by commas."
+msgstr "Una o varias direcciones, separadas por comas."
+
+#: includes/admin/class-settings.php:179
+msgid "From Name [OPTIONAL]"
+msgstr "Nombre del remitente [OPCIONAL]"
+
+#: includes/admin/class-settings.php:180
+msgid "From Address [OPTIONAL]"
+msgstr "Dirección del remitente [OPCIONAL]"
+
+#: includes/admin/class-settings.php:182
+msgid "Leave empty to use the bundled default text."
+msgstr "Déjalo vacío para usar el texto predeterminado incluido."
+
+#: includes/admin/class-settings.php:184
+msgid "Accepted Email Text [OPTIONAL]"
+msgstr "Texto del correo de aceptación [OPCIONAL]"
+
+#: includes/admin/class-settings.php:185
+msgid "Rejected Email Text [OPTIONAL]"
+msgstr "Texto del correo de rechazo [OPCIONAL]"
+
+#: includes/admin/class-settings.php:186
+msgid "Completed Email Text [OPTIONAL]"
+msgstr "Texto del correo de finalización [OPCIONAL]"
+
+#: includes/admin/class-settings.php:192
+msgid "Roles That Manage Requests [RECOMMENDED]"
+msgstr "Perfiles que gestionan las solicitudes [RECOMENDADO]"
+
+#: includes/admin/class-settings.php:194
+msgid "Requests store personal data (name, email, IP), so pick which roles besides the administrator may view and manage them. The administrator always has access."
+msgstr "Las solicitudes guardan datos personales (nombre, correo electrónico, IP), así que elige qué perfiles, además del administrador, pueden verlas y gestionarlas. El administrador siempre tiene acceso."
+
+#: includes/admin/class-settings.php:202
+msgid "Accept Unmatched Requests [OPTIONAL]"
+msgstr "Aceptar solicitudes sin coincidencia [OPCIONAL]"
+
+#: includes/admin/class-settings.php:204
+msgid "When the order number and email do not match any order, register the request anyway flagged as Unverified for manual review, instead of rejecting it upfront. Unverified requests are never linked to an order."
+msgstr "Cuando el número de pedido y el correo electrónico no coincidan con ningún pedido, registra la solicitud igualmente marcada como No verificada para revisarla a mano, en vez de rechazarla de entrada. Las solicitudes no verificadas nunca se vinculan a un pedido."
+
+#: includes/admin/class-settings.php:414
+msgid "Advisory — flag late requests, never block them"
+msgstr "Informativo: marca las solicitudes fuera de plazo, nunca las bloquea"
+
+#: includes/admin/class-settings.php:415
+msgid "Strict — block requests past the deadline"
+msgstr "Estricto: bloquea las solicitudes fuera de plazo"
+
+#: includes/admin/class-settings.php:473
+msgid "Administrator (always)"
+msgstr "Administrador (siempre)"
+
+#. translators: 1: request ID, 2: site name.
+#: includes/class-email-service.php:81
+#, php-format
+msgid "New withdrawal request #%1$d — %2$s"
+msgstr "Nueva solicitud de desistimiento n.º %1$d — %2$s"
+
+#: includes/class-email-service.php:93
+msgid "UNVERIFIED: the order number and email did not match any order. Check it against your records."
+msgstr "NO VERIFICADA: el número de pedido y el correo electrónico no coinciden con ningún pedido. Compruébalo con tus registros."
+
+#: includes/class-email-service.php:97
+msgid "PAST DEADLINE (advisory): submitted after the approximate 14-day window. The period runs from delivery, so verify the real delivery date before deciding."
+msgstr "FUERA DE PLAZO (aviso): enviada después del plazo aproximado de 14 días. El plazo cuenta desde la entrega, así que verifica la fecha real de entrega antes de decidir."
+
+#: includes/class-email-service.php:101
+msgid "This order contains items excluded from the right of withdrawal under Article 16. A partial withdrawal over the remaining items can still be valid."
+msgstr "Este pedido contiene artículos excluidos del derecho de desistimiento según el artículo 16. Un desistimiento parcial sobre el resto de artículos puede seguir siendo válido."
+
+#. translators: 1: request ID, 2: site name.
+#: includes/class-email-service.php:119
+#, php-format
+msgid "Update on your withdrawal request #%1$d — %2$s"
+msgstr "Actualización de tu solicitud de desistimiento n.º %1$d — %2$s"
+
+#: includes/class-public-form.php:393
+msgid "You must declare that you purchased as a consumer."
+msgstr "Debes declarar que has comprado en calidad de consumidor."
+
+#: includes/class-public-form.php:512
+msgid "This withdrawal request could not be verified."
+msgstr "No se ha podido verificar esta solicitud de desistimiento."
+
+#. translators: 1: request ID, 2: site name.
+#: templates/emails/admin-notification.php:5
+#, php-format
+msgid "A new withdrawal request (#%1$d) has been submitted on %2$s."
+msgstr "Se ha enviado una nueva solicitud de desistimiento (n.º %1$d) en %2$s."
+
+#: templates/emails/admin-notification.php:22
+msgid "Needs review:"
+msgstr "Requiere revisión:"
+
+#: templates/public-form-step1.php:69
+msgid "I declare that I purchased as a consumer, outside my trade, business or profession."
+msgstr "Declaro que he comprado en calidad de consumidor, al margen de mi actividad comercial, empresarial o profesional."
+
+#: templates/public-form-step2.php:14
+msgid "We could not match this order number and email address against an order in our shop. Please double-check the reference — you can go back and correct it. If it is right, confirm and we will review your request manually."
+msgstr "No hemos podido hacer coincidir este número de pedido y esta dirección de correo con ningún pedido de nuestra tienda. Revisa la referencia: puedes volver atrás y corregirla. Si es correcta, confirma y revisaremos tu solicitud manualmente."
+
+#: trece-euwd-compliance.php:146
+msgid "[Sample template — review it with a legal advisor before publishing, and delete the sections that do not apply to your shop.]"
+msgstr "[Plantilla de ejemplo: revísala con un asesor legal antes de publicarla y elimina los apartados que no correspondan a tu tienda.]"
+
+#: trece-euwd-compliance.php:147
+msgid "You have 14 days from the moment you receive your order to withdraw from your purchase, without giving any reason and without penalty, as established by EU Directive 2023/2673 and the consumer protection laws applicable in your country."
+msgstr "Dispones de 14 días desde que recibes tu pedido para desistir de tu compra, sin necesidad de justificación y sin penalización, según establecen la Directiva (UE) 2023/2673 y la normativa de protección al consumidor aplicable en tu país."
+
+#: trece-euwd-compliance.php:148
+msgid "Fill in the form below. You will receive an automatic acknowledgement of receipt by email once your request is registered. The refund will be processed within the legal deadline that applies to your purchase."
+msgstr "Rellena el formulario que aparece a continuación. Recibirás un acuse de recibo automático por correo electrónico en cuanto se registre tu solicitud. El reembolso se tramitará dentro del plazo legal que corresponda a tu compra."
+
+#: trece-euwd-compliance.php:149
+msgid "Directive 2011/83/EU lists several categories of goods and services excluded from the 14-day right of withdrawal. The sections below cover the cases that may apply to this shop — remove the ones you do not sell."
+msgstr "La Directiva 2011/83/UE recoge varias categorías de bienes y servicios excluidos del derecho de desistimiento de 14 días. Los apartados siguientes cubren los casos que pueden aplicarse a esta tienda: elimina los que no vendas."
+
+#: trece-euwd-compliance.php:150
+msgid "When you purchase digital content (downloadable files, streamed video, online courses with immediate access, software licences) and expressly request its immediate supply, acknowledging that you lose the withdrawal right by doing so, the 14-day period no longer applies — Art. 16(m) of Directive 2011/83/EU. That express consent is collected at checkout."
+msgstr "Cuando compras contenido digital (archivos descargables, vídeo en streaming, cursos en línea con acceso inmediato, licencias de software) y solicitas expresamente su suministro inmediato, reconociendo que con ello pierdes el derecho de desistimiento, deja de aplicarse el plazo de 14 días (art. 16.m de la Directiva 2011/83/UE). Ese consentimiento expreso se recoge en la finalización de la compra."
+
+#: trece-euwd-compliance.php:151
+msgid "When you ask us to start providing a service before the 14-day period has expired, you may still withdraw, but you owe us a pro-rated amount for the work already performed — Art. 14(4)(a) of Directive 2011/83/EU. Your express request is collected at checkout."
+msgstr "Cuando nos pides que empecemos a prestar un servicio antes de que venza el plazo de 14 días, puedes seguir desistiendo, pero nos adeudas un importe proporcional al trabajo ya realizado (art. 14.4.a de la Directiva 2011/83/UE). Tu solicitud expresa se recoge en la finalización de la compra."
+
+#: trece-euwd-compliance.php:152
+msgid "Items made to your specifications or clearly personalised, goods likely to deteriorate or expire rapidly, items sealed for hygiene or health protection and unsealed after delivery, and sealed audio, video or software recordings unsealed after delivery are excluded from the right of withdrawal — Art. 16(a), (c), (d), (e), (i) of Directive 2011/83/EU."
+msgstr "Los artículos confeccionados conforme a tus especificaciones o claramente personalizados, los bienes que puedan deteriorarse o caducar con rapidez, los artículos precintados por razones de higiene o protección de la salud y desprecintados tras la entrega, y las grabaciones sonoras, de vídeo o de software precintadas y desprecintadas tras la entrega quedan excluidos del derecho de desistimiento (art. 16.a, c, d, e e i de la Directiva 2011/83/UE)."
+
+#: trece-euwd-compliance.php:153
+msgid "Services tied to a specific date or period of performance — accommodation other than for residential purposes, vehicle rental, transport of goods, catering and leisure services such as event tickets — are excluded from the right of withdrawal — Art. 16(l) of Directive 2011/83/EU."
+msgstr "Los servicios ligados a una fecha o un periodo de ejecución concretos (alojamiento para fines distintos del de servir de vivienda, alquiler de vehículos, transporte de mercancías, restauración y servicios de ocio como entradas de espectáculos) quedan excluidos del derecho de desistimiento (art. 16.l de la Directiva 2011/83/UE)."
+
+#: trece-euwd-compliance.php:157
+msgid "Your 14-day right of withdrawal"
+msgstr "Tu derecho de desistimiento de 14 días"
+
+#: trece-euwd-compliance.php:158
+msgid "How to exercise it"
+msgstr "Cómo ejercerlo"
+
+#: trece-euwd-compliance.php:159
+msgid "When the right of withdrawal does not apply"
+msgstr "Cuándo no se aplica el derecho de desistimiento"
+
+#: trece-euwd-compliance.php:160
+msgid "Digital content supplied with your express consent"
+msgstr "Contenido digital suministrado con tu consentimiento expreso"
+
+#: trece-euwd-compliance.php:161
+msgid "Services started during the withdrawal period at your request"
+msgstr "Servicios iniciados durante el plazo de desistimiento a petición tuya"
+
+#: trece-euwd-compliance.php:162
+msgid "Custom-made, perishable, hygiene-sealed or sealed media items"
+msgstr "Artículos personalizados, perecederos, precintados por higiene o soportes precintados"
+
+#: trece-euwd-compliance.php:163
+msgid "Dated accommodation, rentals, catering or leisure services"
+msgstr "Alojamiento, alquileres, restauración o servicios de ocio con fecha"
+
+#: trece-euwd-compliance.php:205
+msgid "A \"Right of withdrawal\" page was created with a sample legal template. Review the text, link the page from your footer and configure the notification email."
+msgstr "Se ha creado una página «Derecho de desistimiento» con una plantilla legal de ejemplo. Revisa el texto, enlaza la página desde tu pie de página y configura el correo de notificación."
+
+#: trece-euwd-compliance.php:208
+msgid "Open settings"
+msgstr "Abrir los ajustes"
+
+#: trece-euwd-compliance.php:212
+msgid "Edit withdrawal page"
+msgstr "Editar la página de desistimiento"
+
+#. Plugin Name of the plugin
+#: trece-euwd-compliance.php
+msgid "Withdrawal EU Law Compliance"
+msgstr "Withdrawal EU Law Compliance"
+
+
+#: includes/admin/class-settings.php:85
+msgid "Settings — Withdrawal EU Law Compliance"
+msgstr "Ajustes — Withdrawal EU Law Compliance"
+
+
+#: includes/admin/class-settings.php:227
+msgid "Withdrawal EU Law Compliance — Settings"
+msgstr "Withdrawal EU Law Compliance — Ajustes"
+
+
+#: trece-euwd-compliance.php:204
+msgid "Withdrawal EU Law Compliance is active."
+msgstr "Withdrawal EU Law Compliance está activo."

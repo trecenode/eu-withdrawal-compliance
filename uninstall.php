@@ -57,6 +57,21 @@ if ( ! empty( $trece_wdeu_posts ) ) {
 |--------------------------------------------------------------------------
 */
 delete_option( 'trece_wdeu_settings' );
+delete_option( 'trece_wdeu_version' );
+delete_option( 'trece_wdeu_caps_setup_done' );
+
+/*
+|--------------------------------------------------------------------------
+| Revoke the Capability Granted to Roles
+|--------------------------------------------------------------------------
+*/
+foreach ( wp_roles()->get_names() as $trece_wdeu_role_slug => $trece_wdeu_role_label ) {
+	$trece_wdeu_role = get_role( $trece_wdeu_role_slug );
+
+	if ( $trece_wdeu_role ) {
+		$trece_wdeu_role->remove_cap( 'manage_trece_withdrawals' );
+	}
+}
 
 /*
 |--------------------------------------------------------------------------

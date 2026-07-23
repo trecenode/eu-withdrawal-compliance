@@ -35,11 +35,11 @@ class Trece_WDEU_Annex_Form {
 
         ob_start();
         echo '<details class="trece-wdeu-annex">';
-        echo '<summary>' . esc_html__('Model withdrawal form', 'trece-withdrawal-eu') . '</summary>';
+        echo '<summary>' . esc_html__('Model withdrawal form', 'trece-euwd-compliance') . '</summary>';
         echo '<div class="trece-wdeu-annex-content">';
         include TRECE_WDEU_PATH . 'templates/annex-form.php';
         $print_url = add_query_arg('print', 'annex');
-        echo '<p><br><a href="'.esc_url($print_url).'" target="_blank" class="trece-wdeu-btn trece-wdeu-btn-secondary">' . esc_html__('Print Form', 'trece-withdrawal-eu') . '</a></p>';
+        echo '<p><br><a href="'.esc_url($print_url).'" target="_blank" class="trece-wdeu-btn trece-wdeu-btn-secondary">' . esc_html__('Print Form', 'trece-euwd-compliance') . '</a></p>';
         echo '</div></details>';
         return ob_get_clean();
     }

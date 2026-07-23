@@ -299,6 +299,24 @@
 }
 
 /* ============================================================
+   Warning Notice
+   ============================================================ */
+
+.trece-wdeu-notice-warning {
+    background-color: rgba(217, 119, 6, 0.1);
+    border-left: 4px solid #d97706;
+    padding: 16px;
+    color: #92400e;
+    border-radius: var(--trece-wdeu-radius);
+    margin-bottom: 1rem;
+    font-size: 0.9375rem;
+}
+
+.trece-wdeu-notice-warning p {
+    margin: 0;
+}
+
+/* ============================================================
    Hash Display
    ============================================================ */
 

@@ -27,6 +27,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Trece_WDEU_Plugin {
 
 	/**
+	 * Capability required to view and manage withdrawal requests.
+	 *
+	 * Granted to the administrator on activation and to any role ticked in
+	 * Settings → Permissions. Requests hold personal data (name, email, IP),
+	 * so access is opt-in per role instead of piggybacking on `manage_options`.
+	 *
+	 * @var string
+	 */
+	const CAPABILITY = 'manage_trece_withdrawals';
+
+	/**
 	 * Singleton instance.
 	 *
 	 * @var Trece_WDEU_Plugin|null
@@ -103,6 +114,34 @@ class Trece_WDEU_Plugin {
 		// Conditional asset loading.
 		add_action( 'wp_enqueue_scripts', array( $this, 'maybe_enqueue_frontend_assets' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'maybe_enqueue_admin_assets' ) );
+
+		// Run pending upgrade routines (rewrite flush, capability sync).
+		add_action( 'init', array( $this, 'maybe_upgrade' ), 100 );
+	}
+
+	/**
+	 * Run one-off upgrade routines when the stored version is out of date.
+	 *
+	 * Fires late on `init` so the CPT and any endpoint are already registered
+	 * before the rewrite rules are rebuilt. Skips entirely on regular requests,
+	 * so it costs one option read.
+	 *
+	 * @return void
+	 */
+	public function maybe_upgrade() {
+
+		if ( get_option( 'trece_wdeu_version' ) === TRECE_WDEU_VERSION ) {
+			return;
+		}
+
+		flush_rewrite_rules();
+
+		// Seed the capability from the roles that could already manage
+		// requests, so an existing site keeps its current access after the
+		// switch away from `manage_options`.
+		self::setup_capabilities( true );
+
+		update_option( 'trece_wdeu_version', TRECE_WDEU_VERSION );
 	}
 
 	/*
@@ -191,7 +230,7 @@ class Trece_WDEU_Plugin {
 		$load     = false;
 
 		// Withdrawal page.
-		if ( is_page( absint( $settings['withdrawal_page_id'] ) ) ) {
+		if ( is_page( self::get_page_id() ) ) {
 			$load = true;
 		}
 
@@ -233,7 +272,7 @@ class Trece_WDEU_Plugin {
 
 		// Only load on our own admin pages.
 		$plugin_pages = array(
-			'toplevel_page_trece-withdrawal-eu',
+			'toplevel_page_trece-euwd-compliance',
 			'withdrawals_page_trece-wdeu-settings',
 			'withdrawals_page_trece-wdeu-export',
 		);
@@ -286,20 +325,29 @@ class Trece_WDEU_Plugin {
 			'withdrawal_page_id'           => 0,
 			'deadline_days'                => 14,
 			'deadline_basis'               => 'order_date',
+			'deadline_enforcement'         => 'advisory',
 			'grace_days'                   => 0,
 			'admin_email'                  => get_option( 'admin_email' ),
+			'email_from_name'              => get_bloginfo( 'name' ),
+			'email_from_address'           => get_option( 'admin_email' ),
+			'email_text_accepted'          => '',
+			'email_text_rejected'          => '',
+			'email_text_completed'         => '',
+			'accept_unmatched'             => false,
+			'consumer_check'               => false,
+			'manager_roles'                => array(),
 			'consent_digital_text'         => __(
 				'I consent to the immediate supply of digital content and acknowledge that I will lose my right of withdrawal.',
-				'trece-withdrawal-eu'
+				'trece-euwd-compliance'
 			),
 			'consent_service_text'         => __(
 				'I request that the service begins during the withdrawal period and acknowledge that, should I withdraw, I will be liable for the proportionate cost of the service already provided.',
-				'trece-withdrawal-eu'
+				'trece-euwd-compliance'
 			),
-			'excluded_notice_other_title'   => __( 'No right of withdrawal', 'trece-withdrawal-eu' ),
+			'excluded_notice_other_title'   => __( 'No right of withdrawal', 'trece-euwd-compliance' ),
 			'excluded_notice_other_body'    => __(
 				'This product is exempt from the right of withdrawal under Article 16 of Directive 2011/83/EU.',
-				'trece-withdrawal-eu'
+				'trece-euwd-compliance'
 			),
 			'show_excluded_notices_on_products' => true,
 			'trader_name'                  => '',
@@ -326,4 +374,156 @@ class Trece_WDEU_Plugin {
 	public function is_woocommerce_active() {
 		return $this->woocommerce_active;
 	}
+
+	/*
+	|----------------------------------------------------------------------
+	| Withdrawal Page Resolution
+	|----------------------------------------------------------------------
+	*/
+
+	/**
+	 * Resolve the ID of the withdrawal page for the current language.
+	 *
+	 * Reads the canonical page from the settings and, on a multilingual site,
+	 * maps it to the translation in the active language so every front-end
+	 * link (order emails, My Account, product notice, shortcodes, Annex I.B)
+	 * points the visitor at the page in their own language. Polylang and WPML
+	 * are both supported; without either the canonical ID is returned
+	 * unchanged, so this is a no-op on single-language sites.
+	 *
+	 * Admin-side reads keep using the raw setting: there the merchant manages
+	 * the single canonical page, not a per-language view.
+	 *
+	 * @return int Resolved page ID, or 0 when none is configured.
+	 */
+	public static function get_page_id() {
+
+		$page_id = absint( self::instance()->get_settings()['withdrawal_page_id'] );
+
+		if ( ! $page_id ) {
+			return 0;
+		}
+
+		// Polylang: use the translation when it exists, else the canonical page.
+		if ( function_exists( 'pll_get_post' ) ) {
+
+			$translated = (int) pll_get_post( $page_id );
+
+			return $translated ? $translated : $page_id;
+		}
+
+		// WPML: with the fourth argument true the filter falls back to the
+		// canonical ID itself when no translation exists.
+		if ( has_filter( 'wpml_object_id' ) ) {
+
+			$translated = (int) apply_filters( 'wpml_object_id', $page_id, 'page', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Consuming WPML's own documented filter.
+
+			return $translated ? $translated : $page_id;
+		}
+
+		return $page_id;
+	}
+
+	/**
+	 * Permalink of the withdrawal page in the current language.
+	 *
+	 * @param array $args Optional query arguments to append.
+	 *
+	 * @return string Empty string when no page is configured.
+	 */
+	public static function get_page_url( $args = array() ) {
+
+		$page_id = self::get_page_id();
+
+		if ( ! $page_id ) {
+			return '';
+		}
+
+		$url = get_permalink( $page_id );
+
+		if ( ! $url ) {
+			return '';
+		}
+
+		return empty( $args ) ? $url : add_query_arg( $args, $url );
+	}
+
+	/*
+	|----------------------------------------------------------------------
+	| Capabilities
+	|----------------------------------------------------------------------
+	*/
+
+	/**
+	 * Grant the withdrawal capability to the administrator and the opted-in roles.
+	 *
+	 * @param bool $seed_from_existing Seed the manager-roles option from the roles
+	 *                                 that could already manage requests. Used on
+	 *                                 upgrade so an existing site keeps its access;
+	 *                                 fresh installs start administrator-only.
+	 *
+	 * @return void
+	 */
+	public static function setup_capabilities( $seed_from_existing = false ) {
+
+		$admin = get_role( 'administrator' );
+
+		if ( $admin ) {
+			$admin->add_cap( self::CAPABILITY );
+		}
+
+		if ( '' === (string) get_option( 'trece_wdeu_caps_setup_done', '' ) ) {
+
+			// Shop managers could reach the request screens through
+			// `manage_options` before access was scoped, so an upgrading site
+			// keeps them; fresh installs start administrator-only.
+			$seed = ( $seed_from_existing && get_role( 'shop_manager' ) ) ? array( 'shop_manager' ) : array();
+
+			$settings                  = get_option( 'trece_wdeu_settings', array() );
+			$settings['manager_roles'] = $seed;
+
+			update_option( 'trece_wdeu_settings', $settings );
+			update_option( 'trece_wdeu_caps_setup_done', '1' );
+		}
+
+		self::apply_manager_roles();
+	}
+
+	/**
+	 * Re-apply the capability to exactly the roles stored in the settings.
+	 *
+	 * Removes it from every other non-administrator role so unticking a role
+	 * in the settings actually revokes access.
+	 *
+	 * @return void
+	 */
+	public static function apply_manager_roles() {
+
+		$settings = get_option( 'trece_wdeu_settings', array() );
+		$allowed  = isset( $settings['manager_roles'] ) ? (array) $settings['manager_roles'] : array();
+
+		foreach ( wp_roles()->get_names() as $role_slug => $label ) {
+
+			if ( 'administrator' === $role_slug ) {
+				continue;
+			}
+
+			$role = get_role( $role_slug );
+
+			if ( ! $role ) {
+				continue;
+			}
+
+			if ( in_array( $role_slug, $allowed, true ) ) {
+				$role->add_cap( self::CAPABILITY );
+			} else {
+				$role->remove_cap( self::CAPABILITY );
+			}
+		}
+	}
 }
+
+// Keep the granted capability in sync with the Permissions setting. Reads the
+// fresh option, so the differing hook signatures do not matter.
+add_action( 'update_option_trece_wdeu_settings', array( 'Trece_WDEU_Plugin', 'apply_manager_roles' ) );
+add_action( 'add_option_trece_wdeu_settings', array( 'Trece_WDEU_Plugin', 'apply_manager_roles' ) );

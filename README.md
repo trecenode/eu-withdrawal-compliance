@@ -1,9 +1,9 @@
 # Withdrawal EU Law Wordpress Plugin
 
-**Version:** 1.4.0
+**Version:** 1.5.0
 **Author:** [13Node](https://13node.com)
 **License:** GPL v2 or later
-**Text Domain:** `trece-withdrawal-eu`
+**Text Domain:** `trece-euwd-compliance`
 **Requires:** PHP 7.4+ · WordPress 6.0+ · WooCommerce 7.0+ *(optional)*
 
 > Comprehensive WordPress plugin implementing EU consumer withdrawal rights under Directive 2011/83/EU (as amended by Directive (EU) 2019/2161) and upcoming June 2026 requirements. Provides a mandatory "withdraw from contract" button, two-step confirmation process, SHA-256 receipt hashing, Annex I.B model withdrawal form, checkout consent checkboxes for digital content (Art. 16(m)) and services (Art. 14(4)(a)), product exclusion notices under Art. 16, GDPR-compliant data handling, and a full admin management panel.
@@ -54,7 +54,7 @@ The plugin operates in two modes:
 
 ## Installation
 
-1. **Upload** the plugin folder `trece-withdrawal-eu` to `/wp-content/plugins/`, or install via **Plugins → Add New → Upload Plugin** using the ZIP file.
+1. **Upload** the plugin folder `trece-euwd-compliance` to `/wp-content/plugins/`, or install via **Plugins → Add New → Upload Plugin** using the ZIP file.
 2. **Activate** the plugin through the **Plugins** menu in WordPress.
 3. **Navigate** to **Withdrawals → Settings** in the WordPress admin.
 4. **Configure** the required settings:
@@ -76,7 +76,42 @@ All settings are available under **Withdrawals → Settings** in the WordPress a
 | Setting                | Description                                                                 | Default |
 | ---------------------- | --------------------------------------------------------------------------- | ------- |
 | Withdrawal Deadline    | Number of days from delivery within which customers may exercise withdrawal rights. EU directive mandates a minimum of 14 days. | `14`    |
+| Deadline Basis         | Whether the advisory deadline is counted from the order date or the WooCommerce completion date. | `Order date` |
+| Grace Days             | Extra days added on top of the deadline before a request is flagged.        | `0`     |
+| Deadline Enforcement   | `Advisory` flags late-looking requests for review but never blocks them; `Strict` blocks them. See below. | `Advisory` |
+| Consumer Self-Declaration | Shows a required checkbox where the buyer declares they purchased as a consumer, stored with the request as proof. | `No` |
+| Accept Unmatched Requests | Register requests whose order/email pair matches no order as *Unverified* for manual review, instead of rejecting them upfront. | `No` |
 | Enable Standalone Mode | Allow submissions without a WooCommerce order number.                       | `No`    |
+
+#### Why the deadline is advisory by default
+
+The 14-day withdrawal period legally runs from **delivery** (or, for digital
+content, from the start of the download) — a date the shop cannot detect
+automatically. Rejecting a request based on the order or completion date would
+turn away customers who are still within their legal window, so `Advisory` mode
+registers the request and flags it in the request list, the detail screen, the
+admin notification email and the CSV export, leaving the decision to the
+merchant after checking the real delivery date.
+
+Switch to `Strict` only when your start date is reliable: services and digital
+content (where the period runs from the contract date), shop pickup, or
+predictable carriers. In `Strict` mode the My Account button is hidden and new
+requests are blocked once the deadline plus grace days has passed.
+
+### Permissions
+
+Withdrawal requests store personal data (name, email, IP), so the request
+screens are gated by a dedicated `manage_trece_withdrawals` capability rather
+than `manage_options`.
+
+| Setting                   | Description                                                                 | Default |
+| ------------------------- | --------------------------------------------------------------------------- | ------- |
+| Roles That Manage Requests | Which roles, besides the administrator, may view and manage requests.      | none    |
+
+The administrator always has access and cannot be unticked. Plugin
+configuration (the Settings screen itself) stays administrator-only. Sites
+upgrading from an earlier version keep Shop manager access so nothing breaks;
+new installs start administrator-only.
 
 ### Email Notifications
 
@@ -85,6 +120,8 @@ All settings are available under **Withdrawals → Settings** in the WordPress a
 | Admin Notification Email        | Email address(es) that receive notifications on new withdrawal requests. Comma-separated. | Site admin email |
 | Send Customer Confirmation      | Whether to email the customer a confirmation with SHA-256 receipt hash upon successful submission. | `Yes`            |
 | Email "From" Name               | Name used in the From header of outgoing emails.                   | Site name        |
+| Email "From" Address            | Address used in the From header of outgoing emails.                | Site admin email |
+| Accepted / Rejected / Completed Email Text | Body text sent to the customer on each status transition. Empty falls back to the bundled default. | empty |
 
 ### Form Page
 
@@ -167,7 +204,11 @@ Configure which products or product categories are excluded from withdrawal righ
 
 Renders the full two-step withdrawal form based on the **Annex I.B model withdrawal form**.
 
-**Attributes:** None.
+**Attributes:**
+
+| Attribute        | Type   | Description                                                                 | Default |
+| ---------------- | ------ | --------------------------------------------------------------------------- | ------- |
+| `consumer_check` | string | `yes` to force the consumer self-declaration checkbox on this page regardless of the global setting. | —       |
 
 **Usage:** Place this shortcode on a dedicated WordPress page, then select that page in **Withdrawals → Settings → Form Page**.
 
@@ -205,11 +246,32 @@ Renders the **"Withdraw from contract here"** button/link as required by the dir
 [trece_withdrawal_link class="my-custom-button"]
 ```
 
+### `[trece_withdrawal_excluded_notice]`
+
+Renders the Article 16 exclusion notice for a product. Page builders (Divi,
+Elementor, Bricks, ShopLentor) render their own single-product template and
+never fire `woocommerce_single_product_summary`, where the notice is normally
+injected — drop this shortcode into the layout instead.
+
+**Attributes:**
+
+| Attribute | Type | Description                                                          | Default            |
+| --------- | ---- | -------------------------------------------------------------------- | ------------------ |
+| `id`      | int  | Optional. Product to render the notice for.                          | the current product |
+
+```html
+[trece_withdrawal_excluded_notice]
+[trece_withdrawal_excluded_notice id="123"]
+```
+
+Nothing is printed when the product is not flagged as excluded, or when the
+**Show Exclusion Notice on Product Page** setting is off.
+
 ---
 
 ## Hooks & Filters Reference
 
-The plugin provides **7 filters** and **3 actions** for developers to customise behaviour.
+The plugin provides **13 filters** and **3 actions** for developers to customise behaviour.
 
 ### Filters
 
@@ -319,7 +381,7 @@ Modify the HTML output of the exclusion notice displayed on product pages for pr
 add_filter( 'trece_wdeu_excluded_notice_html', function ( string $html, WC_Product $product, string $reason ): string {
     $icon = '<span class="dashicons dashicons-warning"></span> ';
     return '<div class="trece-wdeu-exclusion-notice trece-wdeu-exclusion-notice--custom">'
-         . $icon . esc_html__( 'This product is excluded from the right of withdrawal.', 'trece-withdrawal-eu' )
+         . $icon . esc_html__( 'This product is excluded from the right of withdrawal.', 'trece-euwd-compliance' )
          . '</div>';
 }, 10, 3 );
 ```
@@ -352,9 +414,95 @@ add_filter( 'trece_wdeu_annex_trader_data', function ( string $trader_data ): st
 
 ---
 
+#### Order resolution
+
+Out of the box the resolver matches the reference the customer typed against
+`_order_number`, `_order_number_formatted`, `_alg_wc_full_custom_order_number`
+and `_alg_wc_custom_order_number` — covering WooCommerce Sequential Order
+Numbers (free and Pro) and Custom Order Numbers for WooCommerce (Tyche and
+WPFactory). A literal order ID is accepted only when the order's displayed
+number matches what was typed, so internal IDs cannot be probed in a shop with
+custom numbering.
+
+Three filters hook into that pipeline:
+
+| Filter | Fires | Return |
+| ------ | ----- | ------ |
+| `trece_wdeu_pre_resolve_order` | Before the built-in strategies. | `WC_Order` to accept, `false` to reject, `null` to fall through. |
+| `trece_wdeu_order_number_meta_keys` | While building the meta-key list. | `string[]` of meta keys, in priority order. |
+| `trece_wdeu_resolve_order` | After resolution, for auditing or a last-chance override. | `WC_Order` or `null`. |
+
+```php
+<?php
+// Numbering computed on the fly, stored in no meta key.
+add_filter( 'trece_wdeu_pre_resolve_order', function ( $pre, string $order_number ) {
+    if ( ! str_starts_with( $order_number, 'ERP-' ) ) {
+        return $pre; // null → fall through to the built-in strategies.
+    }
+
+    $order_id = my_erp_lookup( $order_number );
+
+    return $order_id ? wc_get_order( $order_id ) : false;
+}, 10, 2 );
+
+// Or just add your numbering plugin's meta key.
+add_filter( 'trece_wdeu_order_number_meta_keys', function ( array $keys ): array {
+    $keys[] = '_my_plugin_order_number';
+    return $keys;
+} );
+```
+
+---
+
+#### `trece_wdeu_accept_unmatched`
+
+Whether a request whose order/email pair cannot be matched is registered as
+*Unverified* for manual review instead of rejected. Receives the value from the
+**Accept Unmatched Requests** setting.
+
+```php
+add_filter( 'trece_wdeu_accept_unmatched', '__return_true' );
+```
+
+---
+
+#### `trece_wdeu_show_consumer_check`
+
+Whether the "I purchased as a consumer" self-declaration checkbox is shown, for
+per-order logic (VIES validation, a customer-type field, and so on).
+
+```php
+add_filter( 'trece_wdeu_show_consumer_check', function ( bool $show ): bool {
+    return $show && ! my_shop_is_b2b_only();
+} );
+```
+
+---
+
+#### `trece_wdeu_validation_errors`
+
+The array of validation errors collected in step 1, just before the request is
+allowed to proceed. Append a message to reject the submission, for example from
+a captcha integration. Receives the resolved `WC_Order` (or `null`) as the
+second argument.
+
+```php
+add_filter( 'trece_wdeu_validation_errors', function ( array $errors, $order ): array {
+    if ( ! my_captcha_passes() ) {
+        $errors[] = __( 'Captcha verification failed.', 'my-textdomain' );
+    }
+
+    return $errors;
+}, 10, 2 );
+```
+
+---
+
 #### `trece_wdeu_resolve_order_number`
 
-Implement custom logic to resolve an order number to a `WC_Order` object. Useful when using custom order number plugins (e.g., WooCommerce Sequential Order Numbers).
+**Legacy.** Kept for back-compatibility with 1.x integrations; prefer
+`trece_wdeu_pre_resolve_order` above, which receives and returns a `WC_Order`
+rather than an ID. Implement custom logic to resolve an order number to a `WC_Order` object. Useful when using custom order number plugins (e.g., WooCommerce Sequential Order Numbers).
 
 **Parameters:**
 
@@ -491,9 +639,9 @@ add_action( 'trece_wdeu_status_changed', function ( int $withdrawal_id, string $
     if ( $withdrawal && $withdrawal->customer_email ) {
         wp_mail(
             $withdrawal->customer_email,
-            __( 'Your withdrawal request has been approved', 'trece-withdrawal-eu' ),
+            __( 'Your withdrawal request has been approved', 'trece-euwd-compliance' ),
             sprintf(
-                __( 'Dear %s, your withdrawal request #%d has been approved. We will process your refund shortly.', 'trece-withdrawal-eu' ),
+                __( 'Dear %s, your withdrawal request #%d has been approved. We will process your refund shortly.', 'trece-euwd-compliance' ),
                 $withdrawal->customer_name,
                 $withdrawal_id
             )

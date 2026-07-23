@@ -1,5 +1,66 @@
 # Changelog
 
+## 1.5.0
+
+*Competitive parity pass: advisory deadline, order-number compatibility,
+scoped permissions, multilingual links and unverified requests.*
+
+- **Deadline is advisory by default (behaviour change).** The 14-day period
+  legally runs from delivery, a date the shop cannot detect, so a request that
+  looks late is no longer rejected: it is registered and flagged for review in
+  the request list, the detail screen, the admin notification email and the CSV
+  export. The previous hard block is still available as **Deadline →
+  Enforcement → Strict**, for shops whose start date is reliable (services,
+  digital content, shop pickup).
+- **Order-number compatibility.** The resolver now tries `_order_number`,
+  `_order_number_formatted`, `_alg_wc_full_custom_order_number` and
+  `_alg_wc_custom_order_number` — covering Sequential Order Numbers (free and
+  Pro) and Custom Order Numbers for WooCommerce (Tyche and WPFactory) — and
+  accepts a literal order ID only when the order's displayed number matches
+  what the customer typed, so internal IDs can no longer be probed in shops
+  with custom numbering. New filters: `trece_wdeu_pre_resolve_order`,
+  `trece_wdeu_order_number_meta_keys`, `trece_wdeu_resolve_order`.
+- **Permissions per role.** Requests are now gated by a dedicated
+  `manage_trece_withdrawals` capability instead of `manage_options`. The
+  administrator always keeps access; other roles are ticked under **Settings →
+  Permissions**. Sites upgrading keep Shop manager access so nothing breaks;
+  new installs start administrator-only. Plugin configuration stays
+  administrator-only.
+- **Multilingual links.** Every front-end link to the withdrawal page (order
+  emails, My Account, shortcodes, asset loading) now resolves to the
+  translation in the visitor's language via Polylang or WPML, instead of always
+  the canonical page.
+- **Accept unmatched requests** (opt-in, off by default). When the order number
+  and email match no order, register the request anyway flagged as *Unverified*
+  for manual review instead of rejecting it upfront. Unverified requests are
+  never linked to an order; the consumer is told on the review screen and can
+  still correct the reference.
+- **Configurable emails.** Several notification recipients, sender name and
+  address, and editable accepted/rejected/completed body texts.
+- **Consumer self-declaration** (opt-in, off by default): a required checkbox
+  where the buyer declares they purchased as a consumer, stored with the
+  request as proof. `consumer_check="yes"` shortcode attribute and
+  `trece_wdeu_show_consumer_check` filter for per-page control.
+- New `[trece_withdrawal_excluded_notice]` shortcode so page builders (Divi,
+  Elementor, Bricks, ShopLentor) can place the Article 16 notice where the
+  WooCommerce hook never fires.
+- The auto-created page now ships a neutral legal template covering the
+  withdrawal right and the Article 16 exceptions, plus an activation notice and
+  Settings/Withdrawals links on the plugins screen.
+- Fixed: validation errors were stored in a transient keyed on `session_id()`,
+  which is empty unless PHP sessions are started — every visitor shared one key,
+  so one visitor could be shown another's errors. Errors are now kept in memory
+  for the request that produced them.
+- Fixed: the receipt hash shown to the customer was computed differently from
+  the one stored on the request, so the two never matched. There is now a single
+  implementation.
+- Fixed: bulk status changes skipped the activity log and the WooCommerce order
+  note. All status changes go through one code path.
+- Fixed: the acknowledgement email was recorded as sent even when `wp_mail()`
+  rejected it.
+- Uninstall now removes the plugin version/setup options and revokes the
+  capability from every role.
+
 ## 1.4.0
 
 *Security fix, admin menu and request-detail fixes.*

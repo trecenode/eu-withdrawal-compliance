@@ -40,10 +40,10 @@ class Trece_WDEU_Admin_Export {
 	 */
 	public function register_submenu() {
 		add_submenu_page(
-			'trece-withdrawal-eu',
-			__( 'Export Withdrawals', 'trece-withdrawal-eu' ),
-			__( 'Export Withdrawals', 'trece-withdrawal-eu' ),
-			'manage_options',
+			'trece-euwd-compliance',
+			__( 'Export Withdrawals', 'trece-euwd-compliance' ),
+			__( 'Export Withdrawals', 'trece-euwd-compliance' ),
+			Trece_WDEU_Plugin::CAPABILITY,
 			'trece-wdeu-export',
 			array( $this, 'render_page' )
 		);
@@ -57,7 +57,7 @@ class Trece_WDEU_Admin_Export {
 	public function render_page() {
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Export Withdrawal Requests', 'trece-withdrawal-eu' ); ?></h1>
+			<h1><?php esc_html_e( 'Export Withdrawal Requests', 'trece-euwd-compliance' ); ?></h1>
 
 			<div class="postbox" style="max-width:600px;margin-top:20px;">
 				<div class="inside">
@@ -68,23 +68,23 @@ class Trece_WDEU_Admin_Export {
 							<tr>
 								<th scope="row">
 									<label for="trece-wdeu-export-status">
-										<?php esc_html_e( 'Status', 'trece-withdrawal-eu' ); ?>
+										<?php esc_html_e( 'Status', 'trece-euwd-compliance' ); ?>
 									</label>
 								</th>
 								<td>
 									<select id="trece-wdeu-export-status" name="trece_wdeu_export_status">
-										<option value=""><?php esc_html_e( 'All statuses', 'trece-withdrawal-eu' ); ?></option>
-										<option value="pending"><?php esc_html_e( 'Pending', 'trece-withdrawal-eu' ); ?></option>
-										<option value="accepted"><?php esc_html_e( 'Accepted', 'trece-withdrawal-eu' ); ?></option>
-										<option value="rejected"><?php esc_html_e( 'Rejected', 'trece-withdrawal-eu' ); ?></option>
-										<option value="completed"><?php esc_html_e( 'Completed', 'trece-withdrawal-eu' ); ?></option>
+										<option value=""><?php esc_html_e( 'All statuses', 'trece-euwd-compliance' ); ?></option>
+										<option value="pending"><?php esc_html_e( 'Pending', 'trece-euwd-compliance' ); ?></option>
+										<option value="accepted"><?php esc_html_e( 'Accepted', 'trece-euwd-compliance' ); ?></option>
+										<option value="rejected"><?php esc_html_e( 'Rejected', 'trece-euwd-compliance' ); ?></option>
+										<option value="completed"><?php esc_html_e( 'Completed', 'trece-euwd-compliance' ); ?></option>
 									</select>
 								</td>
 							</tr>
 							<tr>
 								<th scope="row">
 									<label for="trece-wdeu-export-from">
-										<?php esc_html_e( 'Date From', 'trece-withdrawal-eu' ); ?>
+										<?php esc_html_e( 'Date From', 'trece-euwd-compliance' ); ?>
 									</label>
 								</th>
 								<td>
@@ -94,7 +94,7 @@ class Trece_WDEU_Admin_Export {
 							<tr>
 								<th scope="row">
 									<label for="trece-wdeu-export-to">
-										<?php esc_html_e( 'Date To', 'trece-withdrawal-eu' ); ?>
+										<?php esc_html_e( 'Date To', 'trece-euwd-compliance' ); ?>
 									</label>
 								</th>
 								<td>
@@ -103,14 +103,14 @@ class Trece_WDEU_Admin_Export {
 							</tr>
 						</table>
 
-						<?php submit_button( __( 'Export to CSV', 'trece-withdrawal-eu' ), 'primary', 'trece_wdeu_do_export' ); ?>
+						<?php submit_button( __( 'Export to CSV', 'trece-euwd-compliance' ), 'primary', 'trece_wdeu_do_export' ); ?>
 					</form>
 				</div>
 			</div>
 
 			<div class="notice notice-info inline" style="max-width:600px;">
 				<p>
-					<?php esc_html_e( 'The exported CSV includes all meta fields and is protected against spreadsheet formula injection.', 'trece-withdrawal-eu' ); ?>
+					<?php esc_html_e( 'The exported CSV includes all meta fields and is protected against spreadsheet formula injection.', 'trece-euwd-compliance' ); ?>
 				</p>
 			</div>
 		</div>
@@ -133,12 +133,12 @@ class Trece_WDEU_Admin_Export {
 		if ( ! isset( $_POST['trece_wdeu_export_nonce'] )
 			|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['trece_wdeu_export_nonce'] ) ), 'trece_wdeu_export' )
 		) {
-			wp_die( esc_html__( 'Security check failed.', 'trece-withdrawal-eu' ) );
+			wp_die( esc_html__( 'Security check failed.', 'trece-euwd-compliance' ) );
 		}
 
 		// Capability check.
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You do not have permission to export data.', 'trece-withdrawal-eu' ) );
+		if ( ! current_user_can( Trece_WDEU_Plugin::CAPABILITY ) ) {
+			wp_die( esc_html__( 'You do not have permission to export data.', 'trece-euwd-compliance' ) );
 		}
 
 		// Build query arguments.
@@ -233,6 +233,9 @@ class Trece_WDEU_Admin_Export {
 				'Receipt Hash',
 				'IP Address',
 				'Excluded Items',
+				'Unverified',
+				'Past Deadline (advisory)',
+				'Consumer Declared',
 			)
 		);
 
@@ -282,6 +285,9 @@ class Trece_WDEU_Admin_Export {
 					get_post_meta( $pid, '_trece_wdeu_receipt_hash', true ),
 					get_post_meta( $pid, '_trece_wdeu_ip_address', true ),
 					$excluded_items,
+					get_post_meta( $pid, '_trece_wdeu_unverified', true ) ? 'Yes' : 'No',
+					get_post_meta( $pid, '_trece_wdeu_deadline_flag', true ) ? 'Yes' : 'No',
+					get_post_meta( $pid, '_trece_wdeu_consumer_declared', true ) ? 'Yes' : 'No',
 				);
 
 				// Sanitize each cell against CSV/formula injection.

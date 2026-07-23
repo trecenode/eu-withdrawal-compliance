@@ -82,7 +82,9 @@ class Trece_WDEU_WC_Orders {
 	 */
 	public function dashboard_pending_count() {
 
-		if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) ) {
+		// The line links into the request screens, so gate it on the same
+		// capability those screens require.
+		if ( ! current_user_can( Trece_WDEU_Plugin::CAPABILITY ) ) {
 			return;
 		}
 
@@ -94,9 +96,9 @@ class Trece_WDEU_WC_Orders {
 
 		printf(
 			'<li class="trece-wdeu-pending"><a href="%1$s"><strong>%2$d</strong> %3$s</a></li>',
-			esc_url( admin_url( 'admin.php?page=trece-withdrawal-eu' ) ),
+			esc_url( admin_url( 'admin.php?page=trece-euwd-compliance' ) ),
 			absint( $count ),
-			esc_html( _n( 'withdrawal request pending review', 'withdrawal requests pending review', $count, 'trece-withdrawal-eu' ) )
+			esc_html( _n( 'withdrawal request pending review', 'withdrawal requests pending review', $count, 'trece-euwd-compliance' ) )
 		);
 	}
 
@@ -146,7 +148,7 @@ class Trece_WDEU_WC_Orders {
 
 		$url = add_query_arg(
 			array(
-				'page'   => 'trece-withdrawal-eu',
+				'page'   => 'trece-euwd-compliance',
 				'action' => 'view',
 				'id'     => $request_id,
 			),
@@ -155,9 +157,9 @@ class Trece_WDEU_WC_Orders {
 
 		printf(
 			'<div class="notice notice-warning"><p><strong>%1$s</strong> <a class="button button-primary" href="%2$s">%3$s</a></p></div>',
-			esc_html__( 'This order has a withdrawal request pending review.', 'trece-withdrawal-eu' ),
+			esc_html__( 'This order has a withdrawal request pending review.', 'trece-euwd-compliance' ),
 			esc_url( $url ),
-			esc_html__( 'Review request', 'trece-withdrawal-eu' )
+			esc_html__( 'Review request', 'trece-euwd-compliance' )
 		);
 	}
 
@@ -182,13 +184,13 @@ class Trece_WDEU_WC_Orders {
 			$new_columns[ $key ] = $label;
 
 			if ( 'order_status' === $key ) {
-				$new_columns['withdrawal'] = __( 'Withdrawal', 'trece-withdrawal-eu' );
+				$new_columns['withdrawal'] = __( 'Withdrawal', 'trece-euwd-compliance' );
 			}
 		}
 
 		// Fallback: if 'order_status' wasn't found, append.
 		if ( ! isset( $new_columns['withdrawal'] ) ) {
-			$new_columns['withdrawal'] = __( 'Withdrawal', 'trece-withdrawal-eu' );
+			$new_columns['withdrawal'] = __( 'Withdrawal', 'trece-euwd-compliance' );
 		}
 
 		return $new_columns;
@@ -297,35 +299,35 @@ class Trece_WDEU_WC_Orders {
 
 		switch ( $new_status ) {
 			case 'pending':
-				/* translators: %d: withdrawal request ID */
 				$note = sprintf(
-					__( 'Withdrawal request received (#%d).', 'trece-withdrawal-eu' ),
+					/* translators: %d: withdrawal request ID */
+					__( 'Withdrawal request received (#%d).', 'trece-euwd-compliance' ),
 					$withdrawal_id
 				);
 				break;
 
 			case 'accepted':
-				/* translators: %d: withdrawal request ID */
 				$note = sprintf(
-					__( 'Withdrawal request accepted (#%d).', 'trece-withdrawal-eu' ),
+					/* translators: %d: withdrawal request ID */
+					__( 'Withdrawal request accepted (#%d).', 'trece-euwd-compliance' ),
 					$withdrawal_id
 				);
 				break;
 
 			case 'rejected':
-				/* translators: 1: withdrawal request ID, 2: rejection comment */
 				$comment = ! empty( $extra['comment'] ) ? sanitize_text_field( $extra['comment'] ) : '';
 				$note    = sprintf(
-					__( 'Withdrawal request rejected (#%1$d): %2$s', 'trece-withdrawal-eu' ),
+					/* translators: 1: withdrawal request ID, 2: rejection comment */
+					__( 'Withdrawal request rejected (#%1$d): %2$s', 'trece-euwd-compliance' ),
 					$withdrawal_id,
 					$comment
 				);
 				break;
 
 			case 'completed':
-				/* translators: %d: withdrawal request ID */
 				$note = sprintf(
-					__( 'Withdrawal request completed (#%d).', 'trece-withdrawal-eu' ),
+					/* translators: %d: withdrawal request ID */
+					__( 'Withdrawal request completed (#%d).', 'trece-euwd-compliance' ),
 					$withdrawal_id
 				);
 				break;

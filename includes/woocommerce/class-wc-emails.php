@@ -101,13 +101,6 @@ class Trece_WDEU_WC_Emails {
 			return;
 		}
 
-		// Build the withdrawal form URL.
-		$page_id = absint( $settings['withdrawal_page_id'] );
-
-		if ( ! $page_id ) {
-			return;
-		}
-
 		$args = array( 'order_number' => $order->get_order_number() );
 
 		// Guest orders: append a one-click tokenized auto-start link so the
@@ -117,7 +110,12 @@ class Trece_WDEU_WC_Emails {
 			$args['token']         = self::get_guest_token( $order );
 		}
 
-		$withdrawal_url = add_query_arg( $args, get_permalink( $page_id ) );
+		// Resolved per language, so a translated shop links to the translated page.
+		$withdrawal_url = Trece_WDEU_Plugin::get_page_url( $args );
+
+		if ( '' === $withdrawal_url ) {
+			return;
+		}
 
 		if ( $plain_text ) {
 			$this->render_plain_text_notice( $withdrawal_url, $order );
@@ -150,7 +148,7 @@ class Trece_WDEU_WC_Emails {
 		 */
 		$heading = apply_filters(
 			'trece_wdeu_email_notice_heading',
-			__( 'Right of Withdrawal', 'trece-withdrawal-eu' ),
+			__( 'Right of Withdrawal', 'trece-euwd-compliance' ),
 			$order
 		);
 
@@ -164,11 +162,11 @@ class Trece_WDEU_WC_Emails {
 		 */
 		$body = apply_filters(
 			'trece_wdeu_email_notice_body',
-			__( 'Under EU consumer law, you have the right to withdraw from this purchase within the statutory withdrawal period. To exercise your right of withdrawal, please use the link below.', 'trece-withdrawal-eu' ),
+			__( 'Under EU consumer law, you have the right to withdraw from this purchase within the statutory withdrawal period. To exercise your right of withdrawal, please use the link below.', 'trece-euwd-compliance' ),
 			$order
 		);
 
-		$link_text = __( 'Submit a withdrawal request', 'trece-withdrawal-eu' );
+		$link_text = __( 'Submit a withdrawal request', 'trece-euwd-compliance' );
 
 		echo '<div style="margin-bottom:24px;padding:16px;background:#f7f7f7;border:1px solid #e0e0e0;border-radius:4px;">';
 		echo '<h3 style="margin:0 0 8px;font-size:16px;color:#333;">' . esc_html( $heading ) . '</h3>';
@@ -191,8 +189,8 @@ class Trece_WDEU_WC_Emails {
 	 */
 	private function render_plain_text_notice( $url, $order ) {
 
-		$heading = __( 'Right of Withdrawal', 'trece-withdrawal-eu' );
-		$body    = __( 'Under EU consumer law, you have the right to withdraw from this purchase within the statutory withdrawal period. To exercise your right of withdrawal, please visit the following link:', 'trece-withdrawal-eu' );
+		$heading = __( 'Right of Withdrawal', 'trece-euwd-compliance' );
+		$body    = __( 'Under EU consumer law, you have the right to withdraw from this purchase within the statutory withdrawal period. To exercise your right of withdrawal, please visit the following link:', 'trece-euwd-compliance' );
 
 		echo "\n\n";
 		echo '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━' . "\n";

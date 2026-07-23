@@ -59,8 +59,8 @@ class Trece_WDEU_WC_Checkout {
 		$settings = get_option( 'trece_wdeu_settings', array() );
 
 		$defaults = array(
-			'consent_digital_text' => __( 'I consent to the immediate supply of digital content and acknowledge that I will lose my right of withdrawal.', 'trece-withdrawal-eu' ),
-			'consent_service_text' => __( 'I request that the service begins during the withdrawal period and acknowledge that, should I withdraw, I will be liable for the proportionate cost of the service already provided.', 'trece-withdrawal-eu' ),
+			'consent_digital_text' => __( 'I consent to the immediate supply of digital content and acknowledge that I will lose my right of withdrawal.', 'trece-euwd-compliance' ),
+			'consent_service_text' => __( 'I request that the service begins during the withdrawal period and acknowledge that, should I withdraw, I will be liable for the proportionate cost of the service already provided.', 'trece-euwd-compliance' ),
 		);
 
 		$settings = wp_parse_args( $settings, $defaults );
@@ -139,8 +139,8 @@ class Trece_WDEU_WC_Checkout {
 		$settings = get_option( 'trece_wdeu_settings', array() );
 
 		$defaults = array(
-			'consent_digital_text' => __( 'I consent to the immediate supply of digital content and acknowledge that I will lose my right of withdrawal.', 'trece-withdrawal-eu' ),
-			'consent_service_text' => __( 'I request that the service begins during the withdrawal period and acknowledge that, should I withdraw, I will be liable for the proportionate cost of the service already provided.', 'trece-withdrawal-eu' ),
+			'consent_digital_text' => __( 'I consent to the immediate supply of digital content and acknowledge that I will lose my right of withdrawal.', 'trece-euwd-compliance' ),
+			'consent_service_text' => __( 'I request that the service begins during the withdrawal period and acknowledge that, should I withdraw, I will be liable for the proportionate cost of the service already provided.', 'trece-euwd-compliance' ),
 		);
 
 		$settings = wp_parse_args( $settings, $defaults );
@@ -242,7 +242,7 @@ class Trece_WDEU_WC_Checkout {
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce owns the checkout nonce.
 			if ( empty( $_POST['trece_wdeu_consent_digital'] ) ) {
 				wc_add_notice(
-					__( 'You must consent to the digital content terms to proceed.', 'trece-withdrawal-eu' ),
+					__( 'You must consent to the digital content terms to proceed.', 'trece-euwd-compliance' ),
 					'error'
 				);
 			}
@@ -372,7 +372,7 @@ class Trece_WDEU_WC_Checkout {
 
 		if ( empty( $fields['trece-wdeu/consent-digital'] ) ) {
 			throw new Exception(
-				esc_html__( 'You must consent to the digital content terms to proceed.', 'trece-withdrawal-eu' )
+				esc_html__( 'You must consent to the digital content terms to proceed.', 'trece-euwd-compliance' )
 			);
 		}
 	}
@@ -606,8 +606,8 @@ class Trece_WDEU_WC_Checkout {
 	public function display_consents_in_admin( $order ) {
 
 		$consent_types = array(
-			'digital_content' => __( 'Digital Content Consent (Art. 16(m))', 'trece-withdrawal-eu' ),
-			'service_early'   => __( 'Service Early Consent (Art. 14(4)(a))', 'trece-withdrawal-eu' ),
+			'digital_content' => __( 'Digital Content Consent (Art. 16(m))', 'trece-euwd-compliance' ),
+			'service_early'   => __( 'Service Early Consent (Art. 14(4)(a))', 'trece-euwd-compliance' ),
 		);
 
 		$has_any = false;
@@ -621,7 +621,7 @@ class Trece_WDEU_WC_Checkout {
 
 			if ( ! $has_any ) {
 				echo '<div class="trece-wdeu-admin-consents" style="margin-top:16px;padding:12px;background:#f8f8f8;border:1px solid #ddd;border-radius:4px;">';
-				echo '<h3 style="margin:0 0 10px;">' . esc_html__( 'Withdrawal Consents', 'trece-withdrawal-eu' ) . '</h3>';
+				echo '<h3 style="margin:0 0 10px;">' . esc_html__( 'Withdrawal Consents', 'trece-euwd-compliance' ) . '</h3>';
 				$has_any = true;
 			}
 
@@ -631,17 +631,17 @@ class Trece_WDEU_WC_Checkout {
 			$user_agent = $order->get_meta( '_trece_wdeu_consent_' . $type . '_user_agent', true );
 
 			$status_label = 'yes' === $accepted
-				? '<span style="color:#46b450;font-weight:700;">' . esc_html__( 'Accepted', 'trece-withdrawal-eu' ) . '</span>'
-				: '<span style="color:#dc3232;font-weight:700;">' . esc_html__( 'Declined', 'trece-withdrawal-eu' ) . '</span>';
+				? '<span style="color:#46b450;font-weight:700;">' . esc_html__( 'Accepted', 'trece-euwd-compliance' ) . '</span>'
+				: '<span style="color:#dc3232;font-weight:700;">' . esc_html__( 'Declined', 'trece-euwd-compliance' ) . '</span>';
 
 			echo '<div class="trece-wdeu-consent-block" style="margin-bottom:10px;padding:8px;background:#fff;border:1px solid #eee;border-radius:3px;">';
 			echo '<strong>' . esc_html( $title ) . '</strong><br />';
 			echo '<em>' . esc_html( $text ) . '</em><br />';
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $status_label is built with esc_html above.
-			echo '<strong>' . esc_html__( 'Status:', 'trece-withdrawal-eu' ) . '</strong> ' . $status_label . '<br />';
-			echo '<strong>' . esc_html__( 'Timestamp:', 'trece-withdrawal-eu' ) . '</strong> ' . esc_html( $timestamp ) . '<br />';
-			echo '<strong>' . esc_html__( 'IP:', 'trece-withdrawal-eu' ) . '</strong> ' . esc_html( $ip ) . '<br />';
-			echo '<strong>' . esc_html__( 'User Agent:', 'trece-withdrawal-eu' ) . '</strong> ' . esc_html( $user_agent );
+			echo '<strong>' . esc_html__( 'Status:', 'trece-euwd-compliance' ) . '</strong> ' . $status_label . '<br />';
+			echo '<strong>' . esc_html__( 'Timestamp:', 'trece-euwd-compliance' ) . '</strong> ' . esc_html( $timestamp ) . '<br />';
+			echo '<strong>' . esc_html__( 'IP:', 'trece-euwd-compliance' ) . '</strong> ' . esc_html( $ip ) . '<br />';
+			echo '<strong>' . esc_html__( 'User Agent:', 'trece-euwd-compliance' ) . '</strong> ' . esc_html( $user_agent );
 			echo '</div>';
 		}
 

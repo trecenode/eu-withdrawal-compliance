@@ -44,7 +44,7 @@ class Trece_WDEU_Admin_Detail {
 
 		if ( ! $post || 'trece_withdrawal' !== $post->post_type ) {
 			echo '<div class="wrap"><div class="notice notice-error"><p>';
-			esc_html_e( 'Withdrawal request not found.', 'trece-withdrawal-eu' );
+			esc_html_e( 'Withdrawal request not found.', 'trece-euwd-compliance' );
 			echo '</p></div></div>';
 			return;
 		}
@@ -78,7 +78,7 @@ class Trece_WDEU_Admin_Detail {
 			$excluded_items = ( JSON_ERROR_NONE === json_last_error() ) ? $decoded : $excluded_items;
 		}
 
-		$list_url = admin_url( 'admin.php?page=trece-withdrawal-eu' );
+		$list_url = admin_url( 'admin.php?page=trece-euwd-compliance' );
 
 		?>
 		<div class="wrap">
@@ -86,17 +86,35 @@ class Trece_WDEU_Admin_Detail {
 				<?php
 				printf(
 					/* translators: %d: withdrawal request ID */
-					esc_html__( 'Withdrawal Request #%d', 'trece-withdrawal-eu' ),
+					esc_html__( 'Withdrawal Request #%d', 'trece-euwd-compliance' ),
 					absint( $post_id )
 				);
 				?>
 			</h1>
 			<a href="<?php echo esc_url( $list_url ); ?>" class="page-title-action">
-				<?php esc_html_e( '&larr; Back to All Requests', 'trece-withdrawal-eu' ); ?>
+				<?php esc_html_e( '&larr; Back to All Requests', 'trece-euwd-compliance' ); ?>
 			</a>
 			<hr class="wp-header-end">
 
 			<?php settings_errors( 'trece_wdeu_detail' ); ?>
+
+			<?php if ( get_post_meta( $post_id, '_trece_wdeu_unverified', true ) ) : ?>
+				<div class="notice notice-warning inline">
+					<p>
+						<strong><?php esc_html_e( 'Unverified request.', 'trece-euwd-compliance' ); ?></strong>
+						<?php esc_html_e( 'The order number and email did not match any order in this shop, so the request is not linked to one. Check it against your records before deciding.', 'trece-euwd-compliance' ); ?>
+					</p>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( get_post_meta( $post_id, '_trece_wdeu_deadline_flag', true ) ) : ?>
+				<div class="notice notice-warning inline">
+					<p>
+						<strong><?php esc_html_e( 'Submitted after the approximate withdrawal window.', 'trece-euwd-compliance' ); ?></strong>
+						<?php esc_html_e( 'This is an advisory flag, not a rejection: the 14-day period legally runs from delivery, which the shop verifies. Check the real delivery date (for example from the carrier tracking) before deciding.', 'trece-euwd-compliance' ); ?>
+					</p>
+				</div>
+			<?php endif; ?>
 
 			<div id="poststuff">
 				<div id="post-body" class="metabox-holder columns-2">
@@ -106,16 +124,16 @@ class Trece_WDEU_Admin_Detail {
 
 						<?php // Metabox: Customer Details. ?>
 						<div class="postbox">
-							<h2 class="hndle"><span><?php esc_html_e( 'Customer Details', 'trece-withdrawal-eu' ); ?></span></h2>
+							<h2 class="hndle"><span><?php esc_html_e( 'Customer Details', 'trece-euwd-compliance' ); ?></span></h2>
 							<div class="inside">
 								<table class="widefat fixed striped">
 									<tbody>
 										<tr>
-											<th scope="row"><?php esc_html_e( 'Name', 'trece-withdrawal-eu' ); ?></th>
+											<th scope="row"><?php esc_html_e( 'Name', 'trece-euwd-compliance' ); ?></th>
 											<td><?php echo esc_html( $customer_name ); ?></td>
 										</tr>
 										<tr>
-											<th scope="row"><?php esc_html_e( 'Email', 'trece-withdrawal-eu' ); ?></th>
+											<th scope="row"><?php esc_html_e( 'Email', 'trece-euwd-compliance' ); ?></th>
 											<td>
 												<a href="mailto:<?php echo esc_attr( $customer_email ); ?>">
 													<?php echo esc_html( $customer_email ); ?>
@@ -123,13 +141,19 @@ class Trece_WDEU_Admin_Detail {
 											</td>
 										</tr>
 										<tr>
-											<th scope="row"><?php esc_html_e( 'IP Address', 'trece-withdrawal-eu' ); ?></th>
+											<th scope="row"><?php esc_html_e( 'IP Address', 'trece-euwd-compliance' ); ?></th>
 											<td><?php echo esc_html( $ip_address ); ?></td>
 										</tr>
 										<tr>
-											<th scope="row"><?php esc_html_e( 'User Agent', 'trece-withdrawal-eu' ); ?></th>
+											<th scope="row"><?php esc_html_e( 'User Agent', 'trece-euwd-compliance' ); ?></th>
 											<td><code style="word-break:break-all;"><?php echo esc_html( $user_agent ); ?></code></td>
 										</tr>
+										<?php if ( get_post_meta( $post_id, '_trece_wdeu_consumer_declared', true ) ) : ?>
+											<tr>
+												<th scope="row"><?php esc_html_e( 'Consumer Declaration', 'trece-euwd-compliance' ); ?></th>
+												<td><?php esc_html_e( 'Declared the purchase was made as a consumer.', 'trece-euwd-compliance' ); ?></td>
+											</tr>
+										<?php endif; ?>
 									</tbody>
 								</table>
 							</div>
@@ -137,12 +161,12 @@ class Trece_WDEU_Admin_Detail {
 
 						<?php // Metabox: Request Details. ?>
 						<div class="postbox">
-							<h2 class="hndle"><span><?php esc_html_e( 'Request Details', 'trece-withdrawal-eu' ); ?></span></h2>
+							<h2 class="hndle"><span><?php esc_html_e( 'Request Details', 'trece-euwd-compliance' ); ?></span></h2>
 							<div class="inside">
 								<table class="widefat fixed striped">
 									<tbody>
 										<tr>
-											<th scope="row"><?php esc_html_e( 'Order Number', 'trece-withdrawal-eu' ); ?></th>
+											<th scope="row"><?php esc_html_e( 'Order Number', 'trece-euwd-compliance' ); ?></th>
 											<td>
 												<?php
 												if ( $wc_order_id && function_exists( 'wc_get_order' ) ) {
@@ -161,7 +185,7 @@ class Trece_WDEU_Admin_Detail {
 											</td>
 										</tr>
 										<tr>
-											<th scope="row"><?php esc_html_e( 'Order Date', 'trece-withdrawal-eu' ); ?></th>
+											<th scope="row"><?php esc_html_e( 'Order Date', 'trece-euwd-compliance' ); ?></th>
 											<td>
 												<?php
 												if ( $order_date ) {
@@ -173,11 +197,11 @@ class Trece_WDEU_Admin_Detail {
 											</td>
 										</tr>
 										<tr>
-											<th scope="row"><?php esc_html_e( 'Scope', 'trece-withdrawal-eu' ); ?></th>
+											<th scope="row"><?php esc_html_e( 'Scope', 'trece-euwd-compliance' ); ?></th>
 											<td><?php echo esc_html( ucfirst( $scope ) ); ?></td>
 										</tr>
 										<tr>
-											<th scope="row"><?php esc_html_e( 'Products Affected', 'trece-withdrawal-eu' ); ?></th>
+											<th scope="row"><?php esc_html_e( 'Products Affected', 'trece-euwd-compliance' ); ?></th>
 											<td>
 												<?php
 												if ( is_array( $products ) && ! empty( $products ) ) {
@@ -195,7 +219,7 @@ class Trece_WDEU_Admin_Detail {
 											</td>
 										</tr>
 										<tr>
-											<th scope="row"><?php esc_html_e( 'Submitted At (UTC)', 'trece-withdrawal-eu' ); ?></th>
+											<th scope="row"><?php esc_html_e( 'Submitted At (UTC)', 'trece-euwd-compliance' ); ?></th>
 											<td>
 												<?php
 												if ( $submitted_at ) {
@@ -207,7 +231,7 @@ class Trece_WDEU_Admin_Detail {
 											</td>
 										</tr>
 										<tr>
-											<th scope="row"><?php esc_html_e( 'Receipt Hash', 'trece-withdrawal-eu' ); ?></th>
+											<th scope="row"><?php esc_html_e( 'Receipt Hash', 'trece-euwd-compliance' ); ?></th>
 											<td><code style="word-break:break-all;"><?php echo esc_html( $receipt_hash ); ?></code></td>
 										</tr>
 									</tbody>
@@ -221,7 +245,7 @@ class Trece_WDEU_Admin_Detail {
 						<?php // Metabox: Excluded Items (Art. 16). ?>
 						<?php if ( ! empty( $excluded_items ) ) : ?>
 						<div class="postbox">
-							<h2 class="hndle"><span><?php esc_html_e( 'Excluded Items (Art. 16)', 'trece-withdrawal-eu' ); ?></span></h2>
+							<h2 class="hndle"><span><?php esc_html_e( 'Excluded Items (Art. 16)', 'trece-euwd-compliance' ); ?></span></h2>
 							<div class="inside">
 								<?php
 								if ( is_array( $excluded_items ) ) {
@@ -244,14 +268,14 @@ class Trece_WDEU_Admin_Detail {
 						if ( ! empty( $logs ) ) :
 							?>
 						<div class="postbox">
-							<h2 class="hndle"><span><?php esc_html_e( 'Activity Log', 'trece-withdrawal-eu' ); ?></span></h2>
+							<h2 class="hndle"><span><?php esc_html_e( 'Activity Log', 'trece-euwd-compliance' ); ?></span></h2>
 							<div class="inside">
 								<table class="widefat fixed striped">
 									<thead>
 										<tr>
-											<th><?php esc_html_e( 'When (UTC)', 'trece-withdrawal-eu' ); ?></th>
-											<th><?php esc_html_e( 'Event', 'trece-withdrawal-eu' ); ?></th>
-											<th><?php esc_html_e( 'Actor', 'trece-withdrawal-eu' ); ?></th>
+											<th><?php esc_html_e( 'When (UTC)', 'trece-euwd-compliance' ); ?></th>
+											<th><?php esc_html_e( 'Event', 'trece-euwd-compliance' ); ?></th>
+											<th><?php esc_html_e( 'Actor', 'trece-euwd-compliance' ); ?></th>
 										</tr>
 									</thead>
 									<tbody>
@@ -264,7 +288,7 @@ class Trece_WDEU_Admin_Detail {
 														<br /><em><?php echo esc_html( $log['payload']['comment'] ); ?></em>
 													<?php endif; ?>
 													<?php if ( ! empty( $log['payload']['ip'] ) ) : ?>
-														<br /><small><?php echo esc_html__( 'IP:', 'trece-withdrawal-eu' ) . ' ' . esc_html( $log['payload']['ip'] ); ?></small>
+														<br /><small><?php echo esc_html__( 'IP:', 'trece-euwd-compliance' ) . ' ' . esc_html( $log['payload']['ip'] ); ?></small>
 													<?php endif; ?>
 												</td>
 												<td><?php echo esc_html( ucfirst( isset( $log['actor'] ) ? $log['actor'] : 'system' ) ); ?></td>
@@ -283,25 +307,25 @@ class Trece_WDEU_Admin_Detail {
 
 						<?php // Metabox: Status. ?>
 						<div class="postbox">
-							<h2 class="hndle"><span><?php esc_html_e( 'Status', 'trece-withdrawal-eu' ); ?></span></h2>
+							<h2 class="hndle"><span><?php esc_html_e( 'Status', 'trece-euwd-compliance' ); ?></span></h2>
 							<div class="inside">
 								<p>
-									<?php esc_html_e( 'Current status:', 'trece-withdrawal-eu' ); ?>
+									<?php esc_html_e( 'Current status:', 'trece-euwd-compliance' ); ?>
 									<span class="trece-wdeu-status trece-wdeu-status-<?php echo esc_attr( $status ); ?>">
 										<?php echo esc_html( ucfirst( $status ) ); ?>
 									</span>
 								</p>
 
 								<p>
-									<?php esc_html_e( 'Email sent:', 'trece-withdrawal-eu' ); ?>
+									<?php esc_html_e( 'Email sent:', 'trece-euwd-compliance' ); ?>
 									<?php
 									if ( '1' === $email_sent ) {
-										echo esc_html__( 'Yes', 'trece-withdrawal-eu' );
+										echo esc_html__( 'Yes', 'trece-euwd-compliance' );
 										if ( $email_sent_at ) {
 											echo ' — ' . esc_html( $email_sent_at );
 										}
 									} else {
-										esc_html_e( 'No', 'trece-withdrawal-eu' );
+										esc_html_e( 'No', 'trece-euwd-compliance' );
 									}
 									?>
 								</p>
@@ -315,7 +339,7 @@ class Trece_WDEU_Admin_Detail {
 										<tr>
 											<th scope="row">
 												<label for="trece-wdeu-new-status">
-													<?php esc_html_e( 'New Status', 'trece-withdrawal-eu' ); ?>
+													<?php esc_html_e( 'New Status', 'trece-euwd-compliance' ); ?>
 												</label>
 											</th>
 											<td>
@@ -333,7 +357,7 @@ class Trece_WDEU_Admin_Detail {
 										<tr>
 											<th scope="row">
 												<label for="trece-wdeu-admin-comment">
-													<?php esc_html_e( 'Admin Comment', 'trece-withdrawal-eu' ); ?>
+													<?php esc_html_e( 'Admin Comment', 'trece-euwd-compliance' ); ?>
 												</label>
 											</th>
 											<td>
@@ -342,16 +366,16 @@ class Trece_WDEU_Admin_Detail {
 													name="trece_wdeu_admin_comment"
 													rows="4"
 													style="width:100%;"
-													placeholder="<?php esc_attr_e( 'Required when rejecting a request.', 'trece-withdrawal-eu' ); ?>"
+													placeholder="<?php esc_attr_e( 'Required when rejecting a request.', 'trece-euwd-compliance' ); ?>"
 												><?php echo esc_textarea( $admin_comment ); ?></textarea>
 												<p class="description">
-													<?php esc_html_e( 'A comment is required when rejecting a request and optional when completing.', 'trece-withdrawal-eu' ); ?>
+													<?php esc_html_e( 'A comment is required when rejecting a request and optional when completing.', 'trece-euwd-compliance' ); ?>
 												</p>
 											</td>
 										</tr>
 									</table>
 
-									<?php submit_button( __( 'Update Status', 'trece-withdrawal-eu' ), 'primary', 'trece_wdeu_update_status' ); ?>
+									<?php submit_button( __( 'Update Status', 'trece-euwd-compliance' ), 'primary', 'trece_wdeu_update_status' ); ?>
 								</form>
 							</div>
 						</div>
@@ -386,8 +410,8 @@ class Trece_WDEU_Admin_Detail {
 		}
 
 		$consent_types = array(
-			'digital_content' => __( 'Digital Content Consent', 'trece-withdrawal-eu' ),
-			'service_early'   => __( 'Early Service Commencement Consent', 'trece-withdrawal-eu' ),
+			'digital_content' => __( 'Digital Content Consent', 'trece-euwd-compliance' ),
+			'service_early'   => __( 'Early Service Commencement Consent', 'trece-euwd-compliance' ),
 		);
 
 		$has_consents = false;
@@ -419,7 +443,7 @@ class Trece_WDEU_Admin_Detail {
 
 		?>
 		<div class="postbox">
-			<h2 class="hndle"><span><?php esc_html_e( 'Checkout Consents (Durable Proof)', 'trece-withdrawal-eu' ); ?></span></h2>
+			<h2 class="hndle"><span><?php esc_html_e( 'Checkout Consents (Durable Proof)', 'trece-euwd-compliance' ); ?></span></h2>
 			<div class="inside">
 				<?php foreach ( $rows as $row ) : ?>
 					<div style="margin-bottom:16px;padding:12px;background:#f9f9f9;border-left:4px solid #0073aa;">
@@ -427,35 +451,35 @@ class Trece_WDEU_Admin_Detail {
 						<table class="widefat fixed striped">
 							<tbody>
 								<tr>
-									<th scope="row" style="width:140px;"><?php esc_html_e( 'Consent Text', 'trece-withdrawal-eu' ); ?></th>
+									<th scope="row" style="width:140px;"><?php esc_html_e( 'Consent Text', 'trece-euwd-compliance' ); ?></th>
 									<td><em><?php echo esc_html( $row['text'] ); ?></em></td>
 								</tr>
 								<tr>
-									<th scope="row"><?php esc_html_e( 'Decision', 'trece-withdrawal-eu' ); ?></th>
+									<th scope="row"><?php esc_html_e( 'Decision', 'trece-euwd-compliance' ); ?></th>
 									<td>
 										<?php
 										if ( '1' === $row['accepted'] || 'yes' === $row['accepted'] ) {
 											echo '<span class="trece-wdeu-status trece-wdeu-status-accepted">';
-											esc_html_e( 'Accepted', 'trece-withdrawal-eu' );
+											esc_html_e( 'Accepted', 'trece-euwd-compliance' );
 											echo '</span>';
 										} else {
 											echo '<span class="trece-wdeu-status trece-wdeu-status-rejected">';
-											esc_html_e( 'Declined', 'trece-withdrawal-eu' );
+											esc_html_e( 'Declined', 'trece-euwd-compliance' );
 											echo '</span>';
 										}
 										?>
 									</td>
 								</tr>
 								<tr>
-									<th scope="row"><?php esc_html_e( 'Timestamp', 'trece-withdrawal-eu' ); ?></th>
+									<th scope="row"><?php esc_html_e( 'Timestamp', 'trece-euwd-compliance' ); ?></th>
 									<td><?php echo esc_html( $row['timestamp'] ? $row['timestamp'] : '—' ); ?></td>
 								</tr>
 								<tr>
-									<th scope="row"><?php esc_html_e( 'IP Address', 'trece-withdrawal-eu' ); ?></th>
+									<th scope="row"><?php esc_html_e( 'IP Address', 'trece-euwd-compliance' ); ?></th>
 									<td><?php echo esc_html( $row['ip'] ? $row['ip'] : '—' ); ?></td>
 								</tr>
 								<tr>
-									<th scope="row"><?php esc_html_e( 'User Agent', 'trece-withdrawal-eu' ); ?></th>
+									<th scope="row"><?php esc_html_e( 'User Agent', 'trece-euwd-compliance' ); ?></th>
 									<td><code style="word-break:break-all;"><?php echo esc_html( $row['ua'] ? $row['ua'] : '—' ); ?></code></td>
 								</tr>
 							</tbody>
@@ -490,12 +514,12 @@ class Trece_WDEU_Admin_Detail {
 		if ( ! isset( $_POST['trece_wdeu_status_nonce'] )
 			|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['trece_wdeu_status_nonce'] ) ), 'trece_wdeu_update_status_' . $post_id )
 		) {
-			wp_die( esc_html__( 'Security check failed.', 'trece-withdrawal-eu' ) );
+			wp_die( esc_html__( 'Security check failed.', 'trece-euwd-compliance' ) );
 		}
 
 		// Capability check.
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You do not have permission to perform this action.', 'trece-withdrawal-eu' ) );
+		if ( ! current_user_can( Trece_WDEU_Plugin::CAPABILITY ) ) {
+			wp_die( esc_html__( 'You do not have permission to perform this action.', 'trece-euwd-compliance' ) );
 		}
 
 		$post = get_post( $post_id );
@@ -511,7 +535,7 @@ class Trece_WDEU_Admin_Detail {
 			add_settings_error(
 				'trece_wdeu_detail',
 				'trece_wdeu_invalid_status',
-				__( 'Invalid status selected.', 'trece-withdrawal-eu' ),
+				__( 'Invalid status selected.', 'trece-euwd-compliance' ),
 				'error'
 			);
 			return;
@@ -526,74 +550,22 @@ class Trece_WDEU_Admin_Detail {
 			add_settings_error(
 				'trece_wdeu_detail',
 				'trece_wdeu_comment_required',
-				__( 'A comment is required when rejecting a withdrawal request.', 'trece-withdrawal-eu' ),
+				__( 'A comment is required when rejecting a withdrawal request.', 'trece-euwd-compliance' ),
 				'error'
 			);
 			return;
 		}
 
-		$old_status = get_post_meta( $post_id, '_trece_wdeu_status', true );
+		// One code path for every status change (here, bulk actions, code):
+		// it records the meta, the activity log and the WooCommerce order note.
+		Trece_WDEU_CPT::update_status( $post_id, $new_status, $comment );
 
-		// Update meta.
-		update_post_meta( $post_id, '_trece_wdeu_status', $new_status );
-		update_post_meta( $post_id, '_trece_wdeu_resolved_at', current_time( 'mysql', true ) );
-
-		if ( $comment ) {
-			update_post_meta( $post_id, '_trece_wdeu_admin_comment', $comment );
-		}
-
-		/**
-		 * Fires when a withdrawal request status is changed.
-		 *
-		 * @since 1.0.0
-		 *
-		 * @param int    $post_id    Withdrawal post ID.
-		 * @param string $new_status New status value.
-		 * @param string $old_status Previous status value.
-		 */
-		do_action( 'trece_wdeu_status_changed', $post_id, $new_status, $old_status );
-
-		// Audit trail.
-		Trece_WDEU_CPT::add_log(
-			$post_id,
-			sprintf(
-				/* translators: 1: old status, 2: new status */
-				__( 'Status changed from "%1$s" to "%2$s".', 'trece-withdrawal-eu' ),
-				$old_status ? $old_status : 'pending',
-				$new_status
-			),
-			'status_' . $new_status,
-			'admin',
-			'' !== $comment ? array( 'comment' => $comment, 'user_id' => get_current_user_id() ) : array( 'user_id' => get_current_user_id() )
-		);
-
-		// Send email notification.
-		if ( class_exists( 'Trece_WDEU_Email_Service' ) ) {
-			$email_service = new Trece_WDEU_Email_Service();
-			$email_service->send_status_change( $post_id, $new_status, $comment );
-		}
-
-		// Add WC order note if WooCommerce is active.
-		$wc_order_id = get_post_meta( $post_id, '_trece_wdeu_wc_order_id', true );
-		if ( $wc_order_id && function_exists( 'wc_get_order' ) ) {
-			$order = wc_get_order( $wc_order_id );
-			if ( $order ) {
-				$order->add_order_note(
-					sprintf(
-						/* translators: 1: old status, 2: new status */
-						__( 'Withdrawal request #%1$d status changed from "%2$s" to "%3$s".', 'trece-withdrawal-eu' ),
-						$post_id,
-						$old_status,
-						$new_status
-					)
-				);
-			}
-		}
+		Trece_WDEU_Email_Service::send_status_change( $post_id, $new_status, $comment );
 
 		// Redirect back with success message.
 		$redirect_url = add_query_arg(
 			array(
-				'page'    => 'trece-withdrawal-eu',
+				'page'    => 'trece-euwd-compliance',
 				'action'  => 'view',
 				'id'      => $post_id,
 				'updated' => '1',

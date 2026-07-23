@@ -60,19 +60,17 @@ class Trece_WDEU_WC_MyAccount {
 				$withdrawal_status = $this->get_order_withdrawal_status( $order->get_id() );
 				
 				if ( ! $withdrawal_status ) {
-					$page_id = absint( $settings['withdrawal_page_id'] );
-					if ( $page_id ) {
-						$url = add_query_arg(
-							array(
-								'order_number'  => $order->get_order_number(),
-								'auto_withdraw' => 1,
-							),
-							get_permalink( $page_id )
-						);
+					$url = Trece_WDEU_Plugin::get_page_url(
+						array(
+							'order_number'  => $order->get_order_number(),
+							'auto_withdraw' => 1,
+						)
+					);
 
+					if ( '' !== $url ) {
 						$actions['withdraw'] = array(
 							'url'  => $url,
-							'name' => __( 'Withdraw', 'trece-withdrawal-eu' ),
+							'name' => __( 'Withdraw', 'trece-euwd-compliance' ),
 						);
 					}
 				}
@@ -132,7 +130,7 @@ class Trece_WDEU_WC_MyAccount {
 			$new_items[ $key ] = $label;
 
 			if ( 'orders' === $key ) {
-				$new_items['withdrawal'] = __( 'Right of withdrawal', 'trece-withdrawal-eu' );
+				$new_items['withdrawal'] = __( 'Right of withdrawal', 'trece-euwd-compliance' );
 			}
 		}
 
@@ -140,7 +138,7 @@ class Trece_WDEU_WC_MyAccount {
 		if ( ! isset( $new_items['withdrawal'] ) ) {
 			$logout = isset( $new_items['customer-logout'] ) ? $new_items['customer-logout'] : null;
 			unset( $new_items['customer-logout'] );
-			$new_items['withdrawal'] = __( 'Right of withdrawal', 'trece-withdrawal-eu' );
+			$new_items['withdrawal'] = __( 'Right of withdrawal', 'trece-euwd-compliance' );
 			if ( $logout ) {
 				$new_items['customer-logout'] = $logout;
 			}
@@ -166,7 +164,7 @@ class Trece_WDEU_WC_MyAccount {
 		$customer_id = get_current_user_id();
 
 		if ( ! $customer_id ) {
-			echo '<p>' . esc_html__( 'You need to be logged in to view this page.', 'trece-withdrawal-eu' ) . '</p>';
+			echo '<p>' . esc_html__( 'You need to be logged in to view this page.', 'trece-euwd-compliance' ) . '</p>';
 			return;
 		}
 
@@ -212,18 +210,12 @@ class Trece_WDEU_WC_MyAccount {
 			if ( $withdrawal_status ) {
 				$withdrawal_url = wc_get_account_endpoint_url( 'withdrawal' );
 			} elseif ( $deadline_open ) {
-				// Build the withdrawal form URL.
-				$page_id = absint( $settings['withdrawal_page_id'] );
-
-				if ( $page_id ) {
-					$withdrawal_url = add_query_arg(
-						array(
-							'order_number'  => $order->get_order_number(),
-							'auto_withdraw' => 1,
-						),
-						get_permalink( $page_id )
-					);
-				}
+				$withdrawal_url = Trece_WDEU_Plugin::get_page_url(
+					array(
+						'order_number'  => $order->get_order_number(),
+						'auto_withdraw' => 1,
+					)
+				);
 			}
 
 			$orders_data[] = array(
@@ -269,6 +261,13 @@ class Trece_WDEU_WC_MyAccount {
 	 * @return bool True if the consumer can still withdraw.
 	 */
 	private function is_deadline_open( $order, $settings ) {
+
+		// Advisory (the default): the button stays available and a late-looking
+		// request is only flagged for the merchant, because the 14-day period
+		// legally runs from delivery — a date the shop, not the plugin, knows.
+		if ( 'strict' !== ( $settings['deadline_enforcement'] ?? 'advisory' ) ) {
+			return true;
+		}
 
 		$deadline_days = absint( $settings['deadline_days'] );
 		$grace_days    = absint( $settings['grace_days'] );
