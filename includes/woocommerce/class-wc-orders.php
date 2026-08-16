@@ -39,9 +39,6 @@ class Trece_WDEU_WC_Orders {
 		// Default hidden columns.
 		add_filter( 'default_hidden_columns', array( $this, 'default_hidden_columns' ), 10, 2 );
 
-		// Order notes on withdrawal status changes.
-		add_action( 'trece_wdeu_status_changed', array( $this, 'on_status_changed' ), 10, 4 );
-
 		// Admin UX: pending count on the WooCommerce dashboard status widget.
 		add_action( 'woocommerce_after_dashboard_status_widget', array( $this, 'dashboard_pending_count' ) );
 
@@ -124,23 +121,11 @@ class Trece_WDEU_WC_Orders {
 			return;
 		}
 
-		$requests = get_posts(
-			array(
-				'post_type'      => 'trece_withdrawal',
-				'post_status'    => 'any',
-				'posts_per_page' => 1,
-				'fields'         => 'ids',
-				'no_found_rows'  => true,
-				'meta_key'       => '_trece_wdeu_wc_order_id',
-				'meta_value'     => $order_id,
-			)
-		);
+		$request_id = Trece_WDEU_CPT::get_withdrawal_by_order( $order_id );
 
-		if ( empty( $requests ) ) {
+		if ( ! $request_id ) {
 			return;
 		}
-
-		$request_id = $requests[0];
 
 		if ( 'pending' !== get_post_meta( $request_id, '_trece_wdeu_status', true ) ) {
 			return;
@@ -267,99 +252,8 @@ class Trece_WDEU_WC_Orders {
 	}
 
 	/* ------------------------------------------------------------------
-	 * Order Notes on Withdrawal Status Changes
-	 * ----------------------------------------------------------------*/
-
-	/**
-	 * Add a private WC order note when a withdrawal request changes status.
-	 *
-	 * Hooked to the `trece_wdeu_status_changed` action fired by the
-	 * withdrawal CPT lifecycle.
-	 *
-	 * @param int    $withdrawal_id Withdrawal CPT post ID.
-	 * @param string $new_status    New withdrawal status.
-	 * @param string $old_status    Previous withdrawal status.
-	 * @param array  $extra         Extra data (may include 'comment', 'order_id').
-	 *
-	 * @return void
-	 */
-	public function on_status_changed( $withdrawal_id, $new_status, $old_status, $extra = array() ) {
-
-		$order_id = isset( $extra['order_id'] ) ? absint( $extra['order_id'] ) : 0;
-
-		if ( ! $order_id ) {
-			$order_id = absint( get_post_meta( $withdrawal_id, '_trece_wdeu_wc_order_id', true ) );
-		}
-
-		if ( ! $order_id ) {
-			return;
-		}
-
-		$note = '';
-
-		switch ( $new_status ) {
-			case 'pending':
-				$note = sprintf(
-					/* translators: %d: withdrawal request ID */
-					__( 'Withdrawal request received (#%d).', 'trece-euwd-compliance' ),
-					$withdrawal_id
-				);
-				break;
-
-			case 'accepted':
-				$note = sprintf(
-					/* translators: %d: withdrawal request ID */
-					__( 'Withdrawal request accepted (#%d).', 'trece-euwd-compliance' ),
-					$withdrawal_id
-				);
-				break;
-
-			case 'rejected':
-				$comment = ! empty( $extra['comment'] ) ? sanitize_text_field( $extra['comment'] ) : '';
-				$note    = sprintf(
-					/* translators: 1: withdrawal request ID, 2: rejection comment */
-					__( 'Withdrawal request rejected (#%1$d): %2$s', 'trece-euwd-compliance' ),
-					$withdrawal_id,
-					$comment
-				);
-				break;
-
-			case 'completed':
-				$note = sprintf(
-					/* translators: %d: withdrawal request ID */
-					__( 'Withdrawal request completed (#%d).', 'trece-euwd-compliance' ),
-					$withdrawal_id
-				);
-				break;
-		}
-
-		if ( ! empty( $note ) ) {
-			self::add_order_note( $order_id, $note );
-		}
-	}
-
-	/* ------------------------------------------------------------------
 	 * Helpers
 	 * ----------------------------------------------------------------*/
-
-	/**
-	 * Add a private order note to a WC order.
-	 *
-	 * @param int    $order_id WC order ID.
-	 * @param string $note     Note text.
-	 *
-	 * @return int|false Note (comment) ID on success, false on failure.
-	 */
-	public static function add_order_note( $order_id, $note ) {
-
-		$order = wc_get_order( $order_id );
-
-		if ( ! $order ) {
-			return false;
-		}
-
-		return $order->add_order_note( $note, 0, false );
-	}
 
 	/**
 	 * Output a withdrawal status badge for a given order.
@@ -372,24 +266,14 @@ class Trece_WDEU_WC_Orders {
 	 */
 	private function output_withdrawal_badge( $order_id ) {
 
-		$requests = get_posts(
-			array(
-				'post_type'      => 'trece_withdrawal',
-				'posts_per_page' => 1,
-				'post_status'    => 'any',
-				'meta_key'       => '_trece_wdeu_wc_order_id',
-				'meta_value'     => $order_id,
-				'fields'         => 'ids',
-			)
-		);
+		$request_id = Trece_WDEU_CPT::get_withdrawal_by_order( $order_id );
 
-		if ( empty( $requests ) ) {
+		if ( ! $request_id ) {
 			echo '—';
 			return;
 		}
 
-		$request_id = $requests[0];
-		$status     = get_post_meta( $request_id, '_trece_wdeu_status', true );
+		$status = get_post_meta( $request_id, '_trece_wdeu_status', true );
 
 		if ( empty( $status ) ) {
 			$status = get_post_status( $request_id );

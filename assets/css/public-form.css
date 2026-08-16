@@ -5,9 +5,6 @@
  * @subpackage Assets/CSS
  * @author     13Node
  * @since      1.0.0
- *
- * Modern, clean, accessible form styling for the public-facing
- * withdrawal request form rendered via shortcode / block.
  */
 
 /* ============================================================
@@ -176,6 +173,17 @@
     width: 16px;
     height: 16px;
     margin: 0;
+}
+
+/* ============================================================
+   Scope-dependent Products Field
+   ============================================================ */
+#trece_wdeu_products_wrapper {
+    display: none;
+}
+
+.trece-wdeu-form:has(input[name="scope"][value="partial"]:checked) #trece_wdeu_products_wrapper {
+    display: block;
 }
 
 /* ============================================================
@@ -409,6 +417,15 @@
 }
 
 /* ============================================================
+   ALTCHA anti-bot widget
+   ============================================================ */
+
+.trece-wdeu-altcha altcha-widget {
+    display: block;
+    --altcha-max-width: 100%;
+}
+
+/* ============================================================
    Responsive – Small screens
    ============================================================ */
 
@@ -475,6 +492,7 @@
     }
 
     .trece-wdeu-btn,
+    .trece-wdeu-altcha,
     .trece-wdeu-honeypot {
         display: none !important;
     }

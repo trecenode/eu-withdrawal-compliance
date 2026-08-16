@@ -225,6 +225,13 @@ class Trece_WDEU_Settings {
 			'render_textarea_field',
 			__( 'Leave empty to use the bundled default wording.', 'trece-euwd-compliance' )
 		);
+		$this->add_field(
+			'general',
+			'altcha_enabled',
+			__( 'Anti-Bot Check (ALTCHA) [OPTIONAL]', 'trece-euwd-compliance' ),
+			'render_checkbox_field',
+			__( 'Adds a self-hosted ALTCHA proof-of-work checkbox to the public form. No third-party service, no cookies and no personal data leave your site. It does require JavaScript, so the form stops working for the few visitors who browse without it — leave it off unless you actually receive spam requests.', 'trece-euwd-compliance' )
+		);
 
 		// ── Email ──────────────────────────────────────────────────────
 		$this->add_field(
@@ -366,6 +373,40 @@ class Trece_WDEU_Settings {
 	*/
 
 	/**
+	 * Render an `<input>` of the given type.
+	 *
+	 * An array value is joined with commas, which is what the comma-separated
+	 * recipients field stores.
+	 *
+	 * @param array  $args  Field arguments containing 'field' key.
+	 * @param string $type  Input type attribute.
+	 * @param string $class CSS class.
+	 * @param array  $extra Extra attributes as name => value.
+	 *
+	 * @return void
+	 */
+	private function render_input( $args, $type, $class = 'regular-text', $extra = array() ) {
+
+		$value = $this->get_field_value( $args['field'] );
+
+		$attributes = '';
+
+		foreach ( $extra as $name => $attr_value ) {
+			$attributes .= sprintf( ' %s="%s"', esc_attr( $name ), esc_attr( $attr_value ) );
+		}
+
+		printf(
+			'<input type="%1$s" id="%2$s" name="%3$s[%2$s]" value="%4$s" class="%5$s"%6$s />',
+			esc_attr( $type ),
+			esc_attr( $args['field'] ),
+			esc_attr( self::OPTION_NAME ),
+			esc_attr( is_array( $value ) ? implode( ', ', $value ) : $value ),
+			esc_attr( $class ),
+			$attributes // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Name and value escaped individually above.
+		);
+	}
+
+	/**
 	 * Render a text input field.
 	 *
 	 * @param array $args Field arguments containing 'field' key.
@@ -374,13 +415,7 @@ class Trece_WDEU_Settings {
 	 */
 	public function render_text_field( $args ) {
 
-		$value = $this->get_field_value( $args['field'] );
-		printf(
-			'<input type="text" id="%1$s" name="%2$s[%1$s]" value="%3$s" class="regular-text" />',
-			esc_attr( $args['field'] ),
-			esc_attr( self::OPTION_NAME ),
-			esc_attr( $value )
-		);
+		$this->render_input( $args, 'text' );
 	}
 
 	/**
@@ -392,13 +427,7 @@ class Trece_WDEU_Settings {
 	 */
 	public function render_email_field( $args ) {
 
-		$value = $this->get_field_value( $args['field'] );
-		printf(
-			'<input type="email" id="%1$s" name="%2$s[%1$s]" value="%3$s" class="regular-text" />',
-			esc_attr( $args['field'] ),
-			esc_attr( self::OPTION_NAME ),
-			esc_attr( $value )
-		);
+		$this->render_input( $args, 'email' );
 	}
 
 	/**
@@ -410,13 +439,7 @@ class Trece_WDEU_Settings {
 	 */
 	public function render_number_field( $args ) {
 
-		$value = $this->get_field_value( $args['field'] );
-		printf(
-			'<input type="number" id="%1$s" name="%2$s[%1$s]" value="%3$s" min="0" step="1" class="small-text" />',
-			esc_attr( $args['field'] ),
-			esc_attr( self::OPTION_NAME ),
-			esc_attr( $value )
-		);
+		$this->render_input( $args, 'number', 'small-text', array( 'min' => '0', 'step' => '1' ) );
 	}
 
 	/**
@@ -478,19 +501,16 @@ class Trece_WDEU_Settings {
 	}
 
 	/**
-	 * Render the deadline basis dropdown.
+	 * Render a single-choice `<select>`.
 	 *
-	 * @param array $args Field arguments containing 'field' key.
+	 * @param array $args    Field arguments containing 'field' key.
+	 * @param array $options Option value => label.
 	 *
 	 * @return void
 	 */
-	public function render_deadline_basis_field( $args ) {
+	private function render_select( $args, $options ) {
 
-		$value   = $this->get_field_value( $args['field'] );
-		$options = array(
-			'order_date'      => __( 'Order date', 'trece-euwd-compliance' ),
-			'completion_date' => __( 'Completion date', 'trece-euwd-compliance' ),
-		);
+		$value = $this->get_field_value( $args['field'] );
 
 		printf(
 			'<select id="%1$s" name="%2$s[%1$s]">',
@@ -508,6 +528,24 @@ class Trece_WDEU_Settings {
 		}
 
 		echo '</select>';
+	}
+
+	/**
+	 * Render the deadline basis dropdown.
+	 *
+	 * @param array $args Field arguments containing 'field' key.
+	 *
+	 * @return void
+	 */
+	public function render_deadline_basis_field( $args ) {
+
+		$this->render_select(
+			$args,
+			array(
+				'order_date'      => __( 'Order date', 'trece-euwd-compliance' ),
+				'completion_date' => __( 'Completion date', 'trece-euwd-compliance' ),
+			)
+		);
 	}
 
 	/**
@@ -519,28 +557,13 @@ class Trece_WDEU_Settings {
 	 */
 	public function render_deadline_enforcement_field( $args ) {
 
-		$value   = $this->get_field_value( $args['field'] );
-		$options = array(
-			'advisory' => __( 'Advisory — flag late requests, never block them', 'trece-euwd-compliance' ),
-			'strict'   => __( 'Strict — block requests past the deadline', 'trece-euwd-compliance' ),
+		$this->render_select(
+			$args,
+			array(
+				'advisory' => __( 'Advisory — flag late requests, never block them', 'trece-euwd-compliance' ),
+				'strict'   => __( 'Strict — block requests past the deadline', 'trece-euwd-compliance' ),
+			)
 		);
-
-		printf(
-			'<select id="%1$s" name="%2$s[%1$s]">',
-			esc_attr( $args['field'] ),
-			esc_attr( self::OPTION_NAME )
-		);
-
-		foreach ( $options as $option_value => $label ) {
-			printf(
-				'<option value="%1$s" %2$s>%3$s</option>',
-				esc_attr( $option_value ),
-				selected( $value, $option_value, false ),
-				esc_html( $label )
-			);
-		}
-
-		echo '</select>';
 	}
 
 	/**
@@ -552,14 +575,7 @@ class Trece_WDEU_Settings {
 	 */
 	public function render_recipients_field( $args ) {
 
-		$value = $this->get_field_value( $args['field'] );
-
-		printf(
-			'<input type="text" id="%1$s" name="%2$s[%1$s]" value="%3$s" class="regular-text" />',
-			esc_attr( $args['field'] ),
-			esc_attr( self::OPTION_NAME ),
-			esc_attr( is_array( $value ) ? implode( ', ', $value ) : $value )
-		);
+		$this->render_input( $args, 'text' );
 	}
 
 	/**
@@ -573,15 +589,7 @@ class Trece_WDEU_Settings {
 	 */
 	public function render_manager_roles_field( $args ) {
 
-		$selected = $this->get_field_value( $args['field'] );
-		$selected = is_array( $selected ) ? $selected : array();
-
-		echo '<fieldset>';
-
-		printf(
-			'<label style="display:block;margin-bottom:4px;"><input type="checkbox" checked disabled /> %s</label>',
-			esc_html__( 'Administrator (always)', 'trece-euwd-compliance' )
-		);
+		$roles = array();
 
 		foreach ( wp_roles()->get_names() as $role_slug => $role_label ) {
 
@@ -589,17 +597,52 @@ class Trece_WDEU_Settings {
 				continue;
 			}
 
+			$roles[ $role_slug ] = translate_user_role( $role_label );
+		}
+
+		printf(
+			'<fieldset><label style="display:block;margin-bottom:4px;"><input type="checkbox" checked disabled /> %s</label>',
+			esc_html__( 'Administrator (always)', 'trece-euwd-compliance' )
+		);
+
+		$this->render_checkbox_list( $args, $roles, false );
+
+		echo '</fieldset>';
+	}
+
+	/**
+	 * Render a multi-choice checkbox list bound to an array setting.
+	 *
+	 * @param array $args     Field arguments containing 'field' key.
+	 * @param array $options  Option value => label.
+	 * @param bool  $fieldset Whether to wrap the list in its own `<fieldset>`.
+	 * @param array $fallback Values ticked when nothing is saved yet.
+	 *
+	 * @return void
+	 */
+	private function render_checkbox_list( $args, $options, $fieldset = true, $fallback = array() ) {
+
+		$selected = $this->get_field_value( $args['field'] );
+		$selected = is_array( $selected ) ? $selected : $fallback;
+
+		if ( $fieldset ) {
+			echo '<fieldset>';
+		}
+
+		foreach ( $options as $option_value => $label ) {
 			printf(
 				'<label style="display:block;margin-bottom:4px;"><input type="checkbox" name="%1$s[%2$s][]" value="%3$s" %4$s /> %5$s</label>',
 				esc_attr( self::OPTION_NAME ),
 				esc_attr( $args['field'] ),
-				esc_attr( $role_slug ),
-				checked( in_array( $role_slug, $selected, true ), true, false ),
-				esc_html( translate_user_role( $role_label ) )
+				esc_attr( $option_value ),
+				checked( in_array( $option_value, $selected, true ), true, false ),
+				esc_html( $label )
 			);
 		}
 
-		echo '</fieldset>';
+		if ( $fieldset ) {
+			echo '</fieldset>';
+		}
 	}
 
 	/**
@@ -610,12 +653,6 @@ class Trece_WDEU_Settings {
 	 * @return void
 	 */
 	public function render_eligible_statuses_field( $args ) {
-
-		$saved_statuses = $this->get_field_value( $args['field'] );
-
-		if ( ! is_array( $saved_statuses ) ) {
-			$saved_statuses = array( 'processing', 'completed' );
-		}
 
 		$all_statuses = array(
 			'pending'    => __( 'Pending payment', 'trece-euwd-compliance' ),
@@ -638,20 +675,7 @@ class Trece_WDEU_Settings {
 			}
 		}
 
-		echo '<fieldset>';
-
-		foreach ( $all_statuses as $status_slug => $label ) {
-			printf(
-				'<label style="display:block;margin-bottom:4px;"><input type="checkbox" name="%1$s[%2$s][]" value="%3$s" %4$s /> %5$s</label>',
-				esc_attr( self::OPTION_NAME ),
-				esc_attr( $args['field'] ),
-				esc_attr( $status_slug ),
-				checked( in_array( $status_slug, $saved_statuses, true ), true, false ),
-				esc_html( $label )
-			);
-		}
-
-		echo '</fieldset>';
+		$this->render_checkbox_list( $args, $all_statuses, true, array( 'processing', 'completed' ) );
 	}
 
 	/**
@@ -776,6 +800,7 @@ class Trece_WDEU_Settings {
 
 		// ── Public form ────────────────────────────────────────────────
 		$clean['consumer_check'] = ! empty( $input['consumer_check'] );
+		$clean['altcha_enabled'] = ! empty( $input['altcha_enabled'] );
 
 		$clean['consumer_check_text'] = isset( $input['consumer_check_text'] )
 			? sanitize_textarea_field( $input['consumer_check_text'] )

@@ -83,6 +83,7 @@ All settings are available under **Withdrawals → Settings** in the WordPress a
 | Form Introduction | Optional plain text shown above the public form. | empty |
 | Consumer Self-Declaration | Shows a required checkbox where the buyer declares they purchased as a consumer, stored with the request as proof. | `No` |
 | Consumer Self-Declaration Text | Wording of that checkbox. Empty falls back to the bundled default. | empty |
+| Anti-Bot Check (ALTCHA) | Adds a self-hosted ALTCHA proof-of-work checkbox to the public form. See below. | `No` |
 | Accept Unmatched Requests | Register requests whose order/email pair matches no order as *Unverified* for manual review, instead of rejecting them upfront. | `No` |
 | Enable Standalone Mode | Allow submissions without a WooCommerce order number.                       | `No`    |
 
@@ -100,6 +101,31 @@ Switch to `Strict` only when your start date is reliable: services and digital
 content (where the period runs from the contract date), shop pickup, or
 predictable carriers. In `Strict` mode the My Account button is hidden and new
 requests are blocked once the deadline plus grace days has passed.
+
+#### Anti-bot check (ALTCHA)
+
+The public form always ships a hidden honeypot field. When that is not enough —
+a withdrawal page that starts collecting scripted submissions — the **Anti-Bot
+Check** setting adds an [ALTCHA](https://altcha.org/) checkbox above the submit
+button.
+
+It is fully self-hosted:
+
+- The challenge is minted by the site and signed with an HMAC key generated on
+  first use and stored in the `trece_wdeu_altcha_key` option. Nothing is sent to
+  a third-party service, so the check adds no processor to your GDPR record and
+  sets no cookie.
+- The widget is bundled with the plugin (`assets/js/altcha.min.js`), not fetched
+  from a CDN, and served only on pages that render the form.
+- The browser solves a proof-of-work puzzle; the server re-derives the challenge
+  from the answer and re-checks its own signature before accepting the request.
+- A solved challenge expires after 15 minutes and is accepted once, so a single
+  solution cannot be replayed across a batch of submissions.
+
+It is **off by default** and should stay off unless you have a spam problem: the
+widget requires JavaScript, and the public form works without it otherwise.
+
+Use `trece_wdeu_altcha_enabled` to switch it on or off in code.
 
 ### Permissions
 
@@ -650,6 +676,22 @@ add_filter( 'trece_wdeu_show_consumer_check', function ( bool $show ): bool {
 
 ---
 
+#### `trece_wdeu_altcha_enabled`
+
+Whether the ALTCHA anti-bot check runs on the public form, overriding the
+setting. Evaluated on `plugins_loaded`, so keep the callback to things that are
+already known at that point — a constant, an environment flag — rather than the
+current user or the queried page.
+
+```php
+add_filter( 'trece_wdeu_altcha_enabled', function ( bool $enabled ): bool {
+    // Never make staging solve puzzles.
+    return $enabled && 'production' === wp_get_environment_type();
+} );
+```
+
+---
+
 #### `trece_wdeu_validation_errors`
 
 The array of validation errors collected in step 1, just before the request is
@@ -811,39 +853,38 @@ add_action( 'trece_wdeu_withdrawal_created', function ( int $withdrawal_id, arra
 
 #### `trece_wdeu_status_changed`
 
-Fired after the status of a withdrawal request is changed (e.g., from `pending` to `approved` or `rejected`).
+Fired after the status of a withdrawal request is changed.
 
 **Parameters:**
 
 | Parameter        | Type     | Description                                            |
 | ---------------- | -------- | ------------------------------------------------------ |
-| `$withdrawal_id` | `int`    | The ID of the withdrawal record.                       |
-| `$old_status`    | `string` | The previous status (e.g., `pending`, `approved`, `rejected`, `completed`). |
-| `$new_status`    | `string` | The new status.                                        |
+| `$withdrawal_id` | `int`    | The ID of the withdrawal request (CPT post ID).        |
+| `$new_status`    | `string` | The new status: `pending`, `accepted`, `rejected` or `completed`. |
+| `$old_status`    | `string` | The previous status.                                   |
 
 **Example:**
 
 ```php
 <?php
 /**
- * Send a notification when a withdrawal is approved.
+ * Send a notification when a withdrawal is accepted.
  */
-add_action( 'trece_wdeu_status_changed', function ( int $withdrawal_id, string $old_status, string $new_status ): void {
-    if ( $new_status !== 'approved' ) {
+add_action( 'trece_wdeu_status_changed', function ( int $withdrawal_id, string $new_status, string $old_status ): void {
+    if ( 'accepted' !== $new_status ) {
         return;
     }
 
-    global $wpdb;
-    $table = $wpdb->prefix . 'trece_wdeu_withdrawals';
-    $withdrawal = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $withdrawal_id ) );
+    $withdrawal = Trece_WDEU_CPT::get_withdrawal( $withdrawal_id );
 
-    if ( $withdrawal && $withdrawal->customer_email ) {
+    if ( $withdrawal && $withdrawal['customer_email'] ) {
         wp_mail(
-            $withdrawal->customer_email,
-            __( 'Your withdrawal request has been approved', 'trece-euwd-compliance' ),
+            $withdrawal['customer_email'],
+            __( 'Your withdrawal request has been accepted', 'trece-euwd-compliance' ),
             sprintf(
-                __( 'Dear %s, your withdrawal request #%d has been approved. We will process your refund shortly.', 'trece-euwd-compliance' ),
-                $withdrawal->customer_name,
+                /* translators: 1: customer name, 2: request ID. */
+                __( 'Dear %1$s, your withdrawal request #%2$d has been accepted. We will process your refund shortly.', 'trece-euwd-compliance' ),
+                $withdrawal['customer_name'],
                 $withdrawal_id
             )
         );
@@ -899,66 +940,72 @@ add_action( 'trece_wdeu_consent_captured', function ( int $order_id, string $con
 
 ---
 
-## Database
+## Data Storage
 
-The plugin creates a single custom table during activation.
+The plugin creates no custom tables. Every withdrawal request is a post of the
+private `trece_withdrawal` custom post type, with its fields in post meta.
 
-### Table: `{$wpdb->prefix}trece_wdeu_withdrawals`
+| Meta key                          | Description                                                        |
+| --------------------------------- | ------------------------------------------------------------------ |
+| `_trece_wdeu_customer_name`       | Full name of the customer.                                          |
+| `_trece_wdeu_customer_email`      | Email address of the customer.                                      |
+| `_trece_wdeu_order_number`        | Order number or free-text reference as typed.                       |
+| `_trece_wdeu_order_date`          | Date the order was placed (`Y-m-d`).                                |
+| `_trece_wdeu_wc_order_id`         | Resolved WooCommerce order ID, `0` when unmatched.                  |
+| `_trece_wdeu_scope`               | `full` or `partial`.                                                |
+| `_trece_wdeu_products`            | JSON array of the withdrawn line items.                             |
+| `_trece_wdeu_excluded_items`      | JSON array of items excluded under Art. 16.                         |
+| `_trece_wdeu_status`              | `pending`, `accepted`, `rejected` or `completed`. Default `pending`. |
+| `_trece_wdeu_receipt_hash`        | SHA-256 hash of the submission, the tamper-evident receipt.         |
+| `_trece_wdeu_ip_address`          | IP address of the submitter (GDPR considerations apply).            |
+| `_trece_wdeu_user_agent`          | Browser user agent of the submitter.                                |
+| `_trece_wdeu_submitted_at`        | Submission timestamp (UTC).                                         |
+| `_trece_wdeu_resolved_at`         | Timestamp of the last terminal status change (UTC).                 |
+| `_trece_wdeu_admin_comment`       | Merchant comment, required when rejecting.                          |
+| `_trece_wdeu_email_sent`          | `1` when the acknowledgement was accepted for delivery.             |
+| `_trece_wdeu_email_sent_at`       | Timestamp of that acknowledgement (UTC).                            |
+| `_trece_wdeu_unverified`          | `1` when the order/email pair matched no order.                     |
+| `_trece_wdeu_deadline_flag`       | `1` when submitted past the approximate window (advisory).          |
+| `_trece_wdeu_consumer_declared`   | `1` when the consumer self-declaration was ticked.                  |
+| `_trece_wdeu_logs`                | Array of activity-log entries (audit trail).                        |
 
-Default name: `wp_trece_wdeu_withdrawals`
+Read a request with `Trece_WDEU_CPT::get_withdrawal( $post_id )`, which returns
+the meta keyed without the `_trece_wdeu_` prefix and decodes the JSON fields.
 
-| Column              | Type                 | Description                                                                 |
-| ------------------- | -------------------- | --------------------------------------------------------------------------- |
-| `id`                | `BIGINT(20) UNSIGNED`| Primary key, auto-increment.                                                |
-| `order_id`          | `BIGINT(20) UNSIGNED`| WooCommerce order ID. `NULL` for standalone submissions.                    |
-| `customer_name`     | `VARCHAR(255)`       | Full name of the customer.                                                  |
-| `customer_email`    | `VARCHAR(255)`       | Email address of the customer.                                              |
-| `customer_address`  | `TEXT`               | Postal address of the customer.                                             |
-| `goods_description` | `TEXT`               | Description of the goods/services subject to withdrawal.                    |
-| `order_date`        | `DATE`               | Date the order was placed or the contract concluded.                        |
-| `receipt_date`      | `DATE`               | Date the goods were received (for goods contracts).                         |
-| `reason`            | `TEXT`               | Optional reason for withdrawal (not required by directive, but can be collected). |
-| `status`            | `VARCHAR(20)`        | Current status: `pending`, `approved`, `rejected`, `completed`. Default: `pending`. |
-| `hash`              | `VARCHAR(64)`        | SHA-256 hash of the submission data, serving as a tamper-proof receipt.      |
-| `ip_address`        | `VARCHAR(45)`        | IP address of the submitter (stored for legal evidence, GDPR considerations apply). |
-| `created_at`        | `DATETIME`           | Timestamp of submission (UTC).                                              |
-| `updated_at`        | `DATETIME`           | Timestamp of last status update (UTC).                                      |
-
-**Indexes:**
-
-- `PRIMARY KEY` on `id`
-- Index on `order_id`
-- Index on `hash`
-- Index on `status`
-- Index on `customer_email`
-
-> **Note:** The table is created using `dbDelta()` during plugin activation and respects the site's configured table prefix and charset/collation.
+Checkout consents are stored on the order itself, as
+`_trece_wdeu_consent_{type}_{text,accepted,timestamp,ip,user_agent}` meta, so
+they are HPOS-compatible.
 
 ---
 
 ## CSS Classes
 
-All CSS classes are prefixed with `trece-wdeu-` to avoid conflicts. Key classes include:
+All CSS classes are prefixed with `trece-wdeu-` to avoid conflicts. Key classes:
 
-| Class                                    | Element                                     |
-| ---------------------------------------- | ------------------------------------------- |
-| `.trece-wdeu-form`                       | Main withdrawal form wrapper.               |
-| `.trece-wdeu-form__step`                 | Individual step container.                   |
-| `.trece-wdeu-form__step--active`         | Currently visible step.                      |
-| `.trece-wdeu-form__field`                | Form field wrapper.                          |
-| `.trece-wdeu-form__input`                | Text inputs.                                 |
-| `.trece-wdeu-form__textarea`             | Textarea inputs.                             |
-| `.trece-wdeu-form__submit`               | Submit/confirm button.                       |
-| `.trece-wdeu-form__back`                 | Back button (step 2 → step 1).              |
-| `.trece-wdeu-confirmation`               | Step 2 confirmation summary.                 |
-| `.trece-wdeu-success`                    | Success page wrapper.                        |
-| `.trece-wdeu-success__hash`              | SHA-256 hash display.                        |
-| `.trece-wdeu-link`                       | "Withdraw from contract" link/button.        |
-| `.trece-wdeu-exclusion-notice`           | Product exclusion notice.                    |
-| `.trece-wdeu-consent`                    | Checkout consent checkbox wrapper.           |
-| `.trece-wdeu-consent--digital`           | Digital content consent checkbox.            |
-| `.trece-wdeu-consent--service`           | Service consent checkbox.                    |
-| `.trece-wdeu-annex`                      | Annex I.B trader data block.                 |
+| Class                            | Element                                        |
+| -------------------------------- | ---------------------------------------------- |
+| `.trece-wdeu-form`               | Main withdrawal form wrapper.                  |
+| `.trece-wdeu-step1`              | Step 1 form (details).                         |
+| `.trece-wdeu-step2`              | Step 2 review summary.                         |
+| `.trece-wdeu-field`              | Form field wrapper.                            |
+| `.trece-wdeu-field-required`     | Field wrapper of a required field.             |
+| `.trece-wdeu-field-desc`         | Help text tied to a field via `aria-describedby`. |
+| `.trece-wdeu-radio-group`        | Scope radio group.                             |
+| `.trece-wdeu-checkbox`           | Checkbox row (privacy, consumer declaration).  |
+| `.trece-wdeu-btn`                | Button base.                                   |
+| `.trece-wdeu-btn-primary`        | Primary button.                                |
+| `.trece-wdeu-btn-secondary`      | Secondary button.                              |
+| `.trece-wdeu-error-message`      | Validation error block.                        |
+| `.trece-wdeu-notice-warning`     | Inline warning notice.                         |
+| `.trece-wdeu-success`            | Success screen wrapper.                        |
+| `.trece-wdeu-hash`               | SHA-256 receipt hash display.                  |
+| `.trece-wdeu-link`               | Withdrawal link from `[trece_withdrawal_link]`. |
+| `.trece-wdeu-excluded-notice`    | Product exclusion notice.                      |
+| `.trece-wdeu-consent-checkboxes` | Checkout consent wrapper.                      |
+| `.trece-wdeu-consent-digital`    | Digital content consent row.                   |
+| `.trece-wdeu-consent-service`    | Service consent row.                           |
+| `.trece-wdeu-annex`              | Annex I.B model form block.                    |
+| `.trece-wdeu-altcha`             | ALTCHA anti-bot widget wrapper.                |
 
 ---
 

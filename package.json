@@ -2,10 +2,12 @@
   "name": "trece-euwd-compliance",
   "private": true,
   "scripts": {
-    "build": "esbuild assets/css/admin.css assets/css/annex-print.css assets/css/product-notice.css assets/css/public-form.css --minify --outdir=assets/css --out-extension:.css=.min.css && esbuild assets/js/admin.js assets/js/checkout-consents.js assets/js/public-form.js --minify --outdir=assets/js --out-extension:.js=.min.js",
-    "watch": "esbuild assets/css/admin.css assets/css/annex-print.css assets/css/product-notice.css assets/css/public-form.css --minify --outdir=assets/css --out-extension:.css=.min.css --watch & esbuild assets/js/admin.js assets/js/checkout-consents.js assets/js/public-form.js --minify --outdir=assets/js --out-extension:.js=.min.js --watch"
+    "sync:altcha": "node -e \"require('fs').copyFileSync('node_modules/altcha/dist/main/altcha.umd.min.cjs','assets/js/altcha.min.js')\"",
+    "build": "npm run sync:altcha && esbuild assets/css/admin.css assets/css/annex-print.css assets/css/product-notice.css assets/css/public-form.css --minify --outdir=assets/css --out-extension:.css=.min.css",
+    "watch": "esbuild assets/css/admin.css assets/css/annex-print.css assets/css/product-notice.css assets/css/public-form.css --minify --outdir=assets/css --out-extension:.css=.min.css --watch"
   },
   "devDependencies": {
+    "altcha": "^3.2.1",
     "esbuild": "^0.25.0"
   }
 }

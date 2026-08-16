@@ -4,7 +4,7 @@ Tags: woocommerce, withdrawal, consumer-rights, gdpr, compliance
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,6 +34,7 @@ This plugin ships that whole toolkit, ready to switch on, with or without WooCom
 * **Bulk handling.** Mark several requests accepted, rejected or completed at once, each with its notification.
 * **CSV export** for accounting and consumer-protection audits: the whole log, or filtered by status and date range.
 * **Access under control.** Requests hold personal data, so you choose which roles besides the administrator may see them. New installs start administrator-only.
+* **An anti-bot check for the day you need it.** Optional self-hosted ALTCHA on the public form — no third-party service, no cookies, nothing about your visitors leaving your site. Off by default.
 * **Every setting explained** on the page itself, tagged Mandatory, Recommended or Optional so you can fill it in without guessing.
 
 = Checkout consents, the part most plugins skip =
@@ -157,6 +158,9 @@ Requests hold personal data, so access is limited to the administrator and to th
 8. The "Right of withdrawal" tab in My Account.
 
 == Changelog ==
+
+= 1.9.0 =
+* New: an optional anti-bot check on the public form, powered by self-hosted ALTCHA. Off by default; switch it on under Settings → General when you start receiving spam requests. Nothing is sent to a third party, no cookies are set, and the widget is bundled with the plugin. It needs JavaScript, so the form no longer works without it while the check is on.
 
 = 1.8.0 =
 * New: a dedicated withdrawal status for dated accommodation, transport, car rental, catering and leisure services (Article 16(l)) — excluded outright, with its own product-page notice.

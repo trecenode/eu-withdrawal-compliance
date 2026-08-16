@@ -81,14 +81,7 @@ class Trece_WDEU_WC_Checkout {
 	 */
 	private function get_consent_texts() {
 
-		$settings = get_option( 'trece_wdeu_settings', array() );
-
-		$defaults = array(
-			'consent_digital_text' => __( 'I consent to the immediate supply of digital content and acknowledge that I will lose my right of withdrawal.', 'trece-euwd-compliance' ),
-			'consent_service_text' => __( 'I request that the service begins during the withdrawal period and acknowledge that, should I withdraw, I will be liable for the proportionate cost of the service already provided.', 'trece-euwd-compliance' ),
-		);
-
-		$settings = wp_parse_args( $settings, $defaults );
+		$settings = Trece_WDEU_Plugin::instance()->get_settings();
 
 		return array(
 			'digital_content' => apply_filters( 'trece_wdeu_consent_digital_text', $settings['consent_digital_text'] ),
@@ -161,54 +154,25 @@ class Trece_WDEU_WC_Checkout {
 			return;
 		}
 
-		$settings = get_option( 'trece_wdeu_settings', array() );
-
-		$defaults = array(
-			'consent_digital_text' => __( 'I consent to the immediate supply of digital content and acknowledge that I will lose my right of withdrawal.', 'trece-euwd-compliance' ),
-			'consent_service_text' => __( 'I request that the service begins during the withdrawal period and acknowledge that, should I withdraw, I will be liable for the proportionate cost of the service already provided.', 'trece-euwd-compliance' ),
-		);
-
-		$settings = wp_parse_args( $settings, $defaults );
+		// Same source as the block checkout and as persistence, so the label the
+		// customer ticks is the one stored on the order as proof.
+		$texts = $this->get_consent_texts();
 
 		echo '<div class="trece-wdeu-consent-checkboxes">';
 
-		// Digital content consent – Art. 16(m).
-		if ( in_array( 'digital_content', $types, true ) ) {
-			$label = $settings['consent_digital_text'];
+		// Digital content – Art. 16(m); service early – Art. 14(4)(a). Same map
+		// validation and persistence use, so a field can never be rendered under
+		// a name the other two do not read.
+		foreach ( self::get_field_map() as $type => $field_name ) {
 
-			/**
-			 * Filter the digital-content consent label text.
-			 *
-			 * @since 1.0.0
-			 *
-			 * @param string $label Consent checkbox label.
-			 */
-			$label = apply_filters( 'trece_wdeu_consent_digital_text', $label );
+			if ( ! in_array( $type, $types, true ) ) {
+				continue;
+			}
 
 			$this->render_checkbox(
-				'trece_wdeu_consent_digital',
-				$label,
-				'trece-wdeu-consent-checkbox trece-wdeu-consent-digital'
-			);
-		}
-
-		// Service early consent – Art. 14(4)(a).
-		if ( in_array( 'service_early', $types, true ) ) {
-			$label = $settings['consent_service_text'];
-
-			/**
-			 * Filter the service-early consent label text.
-			 *
-			 * @since 1.0.0
-			 *
-			 * @param string $label Consent checkbox label.
-			 */
-			$label = apply_filters( 'trece_wdeu_consent_service_text', $label );
-
-			$this->render_checkbox(
-				'trece_wdeu_consent_service',
-				$label,
-				'trece-wdeu-consent-checkbox trece-wdeu-consent-service'
+				$field_name,
+				$texts[ $type ],
+				'trece-wdeu-consent-checkbox trece-wdeu-consent-' . str_replace( 'trece_wdeu_consent_', '', $field_name )
 			);
 		}
 
@@ -637,9 +601,7 @@ class Trece_WDEU_WC_Checkout {
 	 */
 	public static function country_scoping_enabled() {
 
-		$settings = get_option( 'trece_wdeu_settings', array() );
-
-		return ! empty( $settings['use_billing_country'] );
+		return ! empty( Trece_WDEU_Plugin::instance()->get_settings()['use_billing_country'] );
 	}
 
 	/**
@@ -651,10 +613,8 @@ class Trece_WDEU_WC_Checkout {
 	 */
 	public static function get_allowed_countries() {
 
-		$settings = get_option( 'trece_wdeu_settings', array() );
-		$list     = isset( $settings['allowed_countries'] ) && is_array( $settings['allowed_countries'] )
-			? $settings['allowed_countries']
-			: array();
+		$settings = Trece_WDEU_Plugin::instance()->get_settings();
+		$list     = is_array( $settings['allowed_countries'] ) ? $settings['allowed_countries'] : array();
 
 		if ( empty( $list ) && function_exists( 'WC' ) && WC()->countries ) {
 			$enabled = WC()->countries->get_allowed_countries();

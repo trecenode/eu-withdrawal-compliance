@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Withdrawal EU Law Compliance 1.7.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/trece-euwd-compliance\n"
+"Project-Id-Version: Withdrawal EU Law Compliance 1.9.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/eu-withdrawal-compliance\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-07-23T17:17:43+00:00\n"
+"POT-Creation-Date: 2026-08-16T10:09:50+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: trece-euwd-compliance\n"
@@ -119,7 +119,7 @@ msgstr ""
 #: includes/class-gdpr.php:52
 #: templates/emails/admin-notification.php:18
 #: templates/emails/receipt-confirmation.php:20
-#: templates/public-form-step1.php:54
+#: templates/public-form-step1.php:61
 #: templates/public-form-step2.php:34
 msgid "Scope"
 msgstr ""
@@ -158,7 +158,7 @@ msgid "Actor"
 msgstr ""
 
 #: includes/admin/class-admin-detail.php:291
-#: includes/woocommerce/class-wc-checkout.php:666
+#: includes/woocommerce/class-wc-checkout.php:753
 msgid "IP:"
 msgstr ""
 
@@ -231,12 +231,12 @@ msgstr ""
 
 #: includes/admin/class-admin-detail.php:463
 #: includes/admin/class-admin-export.php:78
-#: includes/woocommerce/class-wc-checkout.php:657
+#: includes/woocommerce/class-wc-checkout.php:744
 msgid "Accepted"
 msgstr ""
 
 #: includes/admin/class-admin-detail.php:467
-#: includes/woocommerce/class-wc-checkout.php:658
+#: includes/woocommerce/class-wc-checkout.php:745
 msgid "Declined"
 msgstr ""
 
@@ -285,7 +285,7 @@ msgid "Rejected"
 msgstr ""
 
 #: includes/admin/class-admin-export.php:80
-#: includes/admin/class-settings.php:549
+#: includes/admin/class-settings.php:631
 msgid "Completed"
 msgstr ""
 
@@ -498,196 +498,322 @@ msgstr ""
 msgid "Service Early Performance Consent Text [MANDATORY]"
 msgstr ""
 
-#: includes/admin/class-settings.php:165
+#: includes/admin/class-settings.php:166
+msgid "Require the Service Consent to Place the Order [OPTIONAL]"
+msgstr ""
+
+#: includes/admin/class-settings.php:168
+msgid "Off by default: asking for the service to start inside the withdrawal period is the customer's choice. Turn it on only when your service always starts there (live sessions, bookings), where placing the order without that request makes no sense."
+msgstr ""
+
+#: includes/admin/class-settings.php:172
 msgid "Show Exclusion Notice on Product Page [RECOMMENDED]"
 msgstr ""
 
-#: includes/admin/class-settings.php:166
+#: includes/admin/class-settings.php:173
 msgid "Other Exclusion Notice Title [RECOMMENDED]"
 msgstr ""
 
-#: includes/admin/class-settings.php:167
+#: includes/admin/class-settings.php:174
 msgid "Other Exclusion Notice Body [RECOMMENDED]"
 msgstr ""
 
-#: includes/admin/class-settings.php:173
-msgid "Show Annex I.B Model Form [RECOMMENDED]"
-msgstr ""
-
-#: includes/admin/class-settings.php:175
-msgid "Renders the model withdrawal form of Directive 2011/83/EU below the public form, with a printable view. Providing the model is a pre-contractual information duty under Art. 6(1)(h)."
-msgstr ""
-
-#: includes/admin/class-settings.php:177
-msgid "Trader Name [MANDATORY]"
-msgstr ""
-
 #: includes/admin/class-settings.php:178
-msgid "Trader Address [MANDATORY]"
-msgstr ""
-
-#: includes/admin/class-settings.php:179
-msgid "Trader Email [MANDATORY]"
+msgid "Dated Services Notice Title (Art. 16(l)) [RECOMMENDED]"
 msgstr ""
 
 #: includes/admin/class-settings.php:180
-msgid "Trader Phone [OPTIONAL]"
+msgid "Shown on products marked as dated accommodation, transport, car rental, catering or leisure."
 msgstr ""
 
-#: includes/admin/class-settings.php:181
-msgid "Trader Fax [OPTIONAL]"
+#: includes/admin/class-settings.php:182
+msgid "Dated Services Notice Body (Art. 16(l)) [RECOMMENDED]"
 msgstr ""
 
-#: includes/admin/class-settings.php:187
-msgid "Form Introduction [OPTIONAL]"
+#: includes/admin/class-settings.php:186
+msgid "Digital Content Notice Title (Art. 16(m)) [OPTIONAL]"
 msgstr ""
 
-#: includes/admin/class-settings.php:189
-msgid "Plain text shown above the public form. Leave empty to show nothing."
+#: includes/admin/class-settings.php:188
+msgid "Shown on digital-content products. The right is not lost upfront: it ends once the customer consents at checkout and the content is supplied. Leave both fields empty to show nothing."
 msgstr ""
 
-#: includes/admin/class-settings.php:194
-msgid "Consumer Self-Declaration [OPTIONAL]"
+#: includes/admin/class-settings.php:190
+msgid "Digital Content Notice Body (Art. 16(m)) [OPTIONAL]"
 msgstr ""
 
 #: includes/admin/class-settings.php:196
-msgid "Shows a required checkbox where the buyer declares they purchased as a consumer. The right of withdrawal protects consumers, not businesses: a business buyer who cannot tick it self-excludes, and the declaration is stored with the request as proof."
+msgid "Show Annex I.B Model Form [RECOMMENDED]"
+msgstr ""
+
+#: includes/admin/class-settings.php:198
+msgid "Renders the model withdrawal form of Directive 2011/83/EU below the public form, with a printable view. Providing the model is a pre-contractual information duty under Art. 6(1)(h)."
+msgstr ""
+
+#: includes/admin/class-settings.php:200
+msgid "Trader Name [MANDATORY]"
 msgstr ""
 
 #: includes/admin/class-settings.php:201
-msgid "Consumer Self-Declaration Text [OPTIONAL]"
+msgid "Trader Address [MANDATORY]"
+msgstr ""
+
+#: includes/admin/class-settings.php:202
+msgid "Trader Email [MANDATORY]"
 msgstr ""
 
 #: includes/admin/class-settings.php:203
-msgid "Leave empty to use the bundled default wording."
+msgid "Trader Phone [OPTIONAL]"
+msgstr ""
+
+#: includes/admin/class-settings.php:204
+msgid "Trader Fax [OPTIONAL]"
 msgstr ""
 
 #: includes/admin/class-settings.php:210
-msgid "Admin Notification Email(s) [MANDATORY]"
+msgid "Form Introduction [OPTIONAL]"
 msgstr ""
 
 #: includes/admin/class-settings.php:212
-msgid "One or more addresses, separated by commas."
-msgstr ""
-
-#: includes/admin/class-settings.php:214
-msgid "From Name [OPTIONAL]"
-msgstr ""
-
-#: includes/admin/class-settings.php:215
-msgid "From Address [OPTIONAL]"
-msgstr ""
-
-#: includes/admin/class-settings.php:216
-msgid "Show Withdrawal Link in Order Emails [RECOMMENDED]"
+msgid "Plain text shown above the public form. Leave empty to show nothing."
 msgstr ""
 
 #: includes/admin/class-settings.php:217
-msgid "Leave empty to use the bundled default text."
+msgid "Consumer Self-Declaration [OPTIONAL]"
 msgstr ""
 
 #: includes/admin/class-settings.php:219
-msgid "Accepted Email Text [OPTIONAL]"
+msgid "Shows a required checkbox where the buyer declares they purchased as a consumer. The right of withdrawal protects consumers, not businesses: a business buyer who cannot tick it self-excludes, and the declaration is stored with the request as proof."
 msgstr ""
 
-#: includes/admin/class-settings.php:220
-msgid "Rejected Email Text [OPTIONAL]"
+#: includes/admin/class-settings.php:224
+msgid "Consumer Self-Declaration Text [OPTIONAL]"
 msgstr ""
 
-#: includes/admin/class-settings.php:221
-msgid "Completed Email Text [OPTIONAL]"
+#: includes/admin/class-settings.php:226
+msgid "Leave empty to use the bundled default wording."
 msgstr ""
 
-#: includes/admin/class-settings.php:227
-msgid "Roles That Manage Requests [RECOMMENDED]"
-msgstr ""
-
-#: includes/admin/class-settings.php:229
-msgid "Requests store personal data (name, email, IP), so pick which roles besides the administrator may view and manage them. The administrator always has access."
+#: includes/admin/class-settings.php:231
+msgid "Anti-Bot Check (ALTCHA) [OPTIONAL]"
 msgstr ""
 
 #: includes/admin/class-settings.php:233
-msgid "Eligible Order Statuses [RECOMMENDED]"
+msgid "Adds a self-hosted ALTCHA proof-of-work checkbox to the public form. No third-party service, no cookies and no personal data leave your site. It does require JavaScript, so the form stops working for the few visitors who browse without it — leave it off unless you actually receive spam requests."
 msgstr ""
 
-#: includes/admin/class-settings.php:237
-msgid "Accept Unmatched Requests [OPTIONAL]"
+#: includes/admin/class-settings.php:240
+msgid "Admin Notification Email(s) [MANDATORY]"
 msgstr ""
 
-#: includes/admin/class-settings.php:239
-msgid "When the order number and email do not match any order, register the request anyway flagged as Unverified for manual review, instead of rejecting it upfront. Unverified requests are never linked to an order."
+#: includes/admin/class-settings.php:242
+msgid "One or more addresses, separated by commas."
+msgstr ""
+
+#: includes/admin/class-settings.php:244
+msgid "From Name [OPTIONAL]"
+msgstr ""
+
+#: includes/admin/class-settings.php:245
+msgid "From Address [OPTIONAL]"
+msgstr ""
+
+#: includes/admin/class-settings.php:246
+msgid "Show Withdrawal Link in Order Emails [RECOMMENDED]"
+msgstr ""
+
+#: includes/admin/class-settings.php:247
+msgid "Leave empty to use the bundled default text."
+msgstr ""
+
+#: includes/admin/class-settings.php:249
+msgid "Accepted Email Text [OPTIONAL]"
+msgstr ""
+
+#: includes/admin/class-settings.php:250
+msgid "Rejected Email Text [OPTIONAL]"
+msgstr ""
+
+#: includes/admin/class-settings.php:251
+msgid "Completed Email Text [OPTIONAL]"
 msgstr ""
 
 #: includes/admin/class-settings.php:257
+msgid "Roles That Manage Requests [RECOMMENDED]"
+msgstr ""
+
+#: includes/admin/class-settings.php:259
+msgid "Requests store personal data (name, email, IP), so pick which roles besides the administrator may view and manage them. The administrator always has access."
+msgstr ""
+
+#: includes/admin/class-settings.php:263
+msgid "Eligible Order Statuses [RECOMMENDED]"
+msgstr ""
+
+#: includes/admin/class-settings.php:267
+msgid "Accept Unmatched Requests [OPTIONAL]"
+msgstr ""
+
+#: includes/admin/class-settings.php:269
+msgid "When the order number and email do not match any order, register the request anyway flagged as Unverified for manual review, instead of rejecting it upfront. Unverified requests are never linked to an order."
+msgstr ""
+
+#: includes/admin/class-settings.php:287
 msgid "You do not have sufficient permissions to access this page."
 msgstr ""
 
-#: includes/admin/class-settings.php:262
+#: includes/admin/class-settings.php:292
 msgid "Withdrawal EU Law Compliance — Settings"
 msgstr ""
 
-#: includes/admin/class-settings.php:266
+#: includes/admin/class-settings.php:298
+msgid "Withdrawal page"
+msgstr ""
+
+#: includes/admin/class-settings.php:306
 msgid "Legal Disclaimer"
 msgstr ""
 
-#: includes/admin/class-settings.php:268
+#: includes/admin/class-settings.php:308
 msgid "This plugin provides technical tools to facilitate compliance with EU Directive 2023/2673. It does not constitute legal advice and does not guarantee legal compliance. Please consult a legal advisor."
 msgstr ""
 
-#: includes/admin/class-settings.php:380
+#: includes/admin/class-settings.php:342
+msgid "No page is selected, so the withdrawal form is not reachable. Pick the page that contains the [trece_withdrawal_form] shortcode."
+msgstr ""
+
+#: includes/admin/class-settings.php:348
+msgid "The selected page no longer exists. Pick another one."
+msgstr ""
+
+#: includes/admin/class-settings.php:352
+msgid "The selected page is in the trash, so customers following a withdrawal link reach a \"not found\" page."
+msgstr ""
+
+#: includes/admin/class-settings.php:356
+msgid "The selected page is not published, so only logged-in editors can see it."
+msgstr ""
+
+#: includes/admin/class-settings.php:363
+msgid "The selected page no longer contains the [trece_withdrawal_form] shortcode, so it shows no form."
+msgstr ""
+
+#: includes/admin/class-settings.php:462
 msgid "Enabled"
 msgstr ""
 
-#: includes/admin/class-settings.php:399
+#: includes/admin/class-settings.php:481
 msgid "— Select a page —"
 msgstr ""
 
-#: includes/admin/class-settings.php:416
+#: includes/admin/class-settings.php:498
 #: includes/class-gdpr.php:51
 #: templates/emails/receipt-confirmation.php:18
-#: templates/public-form-step1.php:49
+#: templates/public-form-step1.php:55
 #: templates/public-form-step2.php:31
 msgid "Order date"
 msgstr ""
 
-#: includes/admin/class-settings.php:417
+#: includes/admin/class-settings.php:499
 msgid "Completion date"
 msgstr ""
 
-#: includes/admin/class-settings.php:449
+#: includes/admin/class-settings.php:531
 msgid "Advisory — flag late requests, never block them"
 msgstr ""
 
-#: includes/admin/class-settings.php:450
+#: includes/admin/class-settings.php:532
 msgid "Strict — block requests past the deadline"
 msgstr ""
 
-#: includes/admin/class-settings.php:508
+#: includes/admin/class-settings.php:590
 msgid "Administrator (always)"
 msgstr ""
 
-#: includes/admin/class-settings.php:546
+#: includes/admin/class-settings.php:628
 msgid "Pending payment"
 msgstr ""
 
-#: includes/admin/class-settings.php:547
+#: includes/admin/class-settings.php:629
 msgid "Processing"
 msgstr ""
 
-#: includes/admin/class-settings.php:548
+#: includes/admin/class-settings.php:630
 msgid "On hold"
 msgstr ""
 
-#: includes/admin/class-settings.php:550
+#: includes/admin/class-settings.php:632
 msgid "Refunded"
 msgstr ""
 
-#: includes/admin/class-settings.php:594
+#: includes/admin/class-settings.php:676
 msgid "WooCommerce is required for country restrictions."
 msgstr ""
 
-#: includes/admin/class-settings.php:623
+#: includes/admin/class-settings.php:705
 msgid "Only orders billed to these countries are offered the withdrawal flow. Takes effect only when \"Restrict by billing country\" is enabled."
+msgstr ""
+
+#: includes/class-altcha.php:162
+msgid "This form needs JavaScript enabled to verify you are not a bot."
+msgstr ""
+
+#: includes/class-altcha.php:189
+msgid "ALTCHA (official website)"
+msgstr ""
+
+#: includes/class-altcha.php:190
+msgid "Cancel"
+msgstr ""
+
+#: includes/class-altcha.php:191
+msgid "Verification failed. Try again later."
+msgstr ""
+
+#: includes/class-altcha.php:192
+msgid "Verification expired. Try again."
+msgstr ""
+
+#. translators: %s: ALTCHA link markup.
+#: includes/class-altcha.php:195
+#, php-format
+msgid "Protected by %s"
+msgstr ""
+
+#: includes/class-altcha.php:198
+msgid "I am not a robot"
+msgstr ""
+
+#: includes/class-altcha.php:199
+msgid "Loading…"
+msgstr ""
+
+#: includes/class-altcha.php:200
+msgid "Reload"
+msgstr ""
+
+#: includes/class-altcha.php:201
+msgid "Verification required!"
+msgstr ""
+
+#: includes/class-altcha.php:202
+msgid "Verified"
+msgstr ""
+
+#: includes/class-altcha.php:203
+msgid "Verify"
+msgstr ""
+
+#: includes/class-altcha.php:204
+msgid "Verifying…"
+msgstr ""
+
+#: includes/class-altcha.php:205
+msgid "Verifying… please wait."
+msgstr ""
+
+#: includes/class-altcha.php:285
+msgid "Please complete the anti-bot verification and try again."
 msgstr ""
 
 #: includes/class-annex-form.php:71
@@ -797,77 +923,94 @@ msgstr ""
 msgid "When you request a withdrawal, we store your name, email address, order details, IP address, and browser user agent. This data is kept as durable proof of your request to comply with consumer protection laws (Directive 2023/2673)."
 msgstr ""
 
-#: includes/class-plugin.php:355
-#: includes/woocommerce/class-wc-checkout.php:62
-#: includes/woocommerce/class-wc-checkout.php:142
+#: includes/class-plugin.php:359
+#: includes/woocommerce/class-wc-checkout.php:87
+#: includes/woocommerce/class-wc-checkout.php:167
 msgid "I consent to the immediate supply of digital content and acknowledge that I will lose my right of withdrawal."
 msgstr ""
 
-#: includes/class-plugin.php:359
-#: includes/woocommerce/class-wc-checkout.php:63
-#: includes/woocommerce/class-wc-checkout.php:143
+#: includes/class-plugin.php:363
+#: includes/woocommerce/class-wc-checkout.php:88
+#: includes/woocommerce/class-wc-checkout.php:168
 msgid "I request that the service begins during the withdrawal period and acknowledge that, should I withdraw, I will be liable for the proportionate cost of the service already provided."
 msgstr ""
 
-#: includes/class-plugin.php:363
+#: includes/class-plugin.php:367
+#: includes/class-plugin.php:377
 msgid "No right of withdrawal"
 msgstr ""
 
-#: includes/class-plugin.php:364
+#: includes/class-plugin.php:368
 msgid "This product is exempt from the right of withdrawal under Article 16 of Directive 2011/83/EU."
+msgstr ""
+
+#: includes/class-plugin.php:372
+msgid "Digital content: withdrawal right lost on delivery"
+msgstr ""
+
+#: includes/class-plugin.php:373
+msgid "This is digital content supplied immediately. At checkout you will be asked to consent to that immediate supply; once you do and the content is delivered, the right of withdrawal is lost under Article 16(m) of Directive 2011/83/EU."
+msgstr ""
+
+#: includes/class-plugin.php:378
+msgid "Accommodation, transport of goods, vehicle rental, catering and leisure services provided on a specific date or period are exempt from the right of withdrawal under Article 16(l) of Directive 2011/83/EU."
 msgstr ""
 
 #: includes/class-public-form.php:312
 msgid "I declare that I purchased as a consumer, outside my trade, business or profession."
 msgstr ""
 
-#: includes/class-public-form.php:409
+#: includes/class-public-form.php:426
 msgid "Full name is required."
 msgstr ""
 
-#: includes/class-public-form.php:412
+#: includes/class-public-form.php:429
 msgid "Valid email is required."
 msgstr ""
 
-#: includes/class-public-form.php:415
+#: includes/class-public-form.php:432
 msgid "Order date is required."
 msgstr ""
 
-#: includes/class-public-form.php:418
+#: includes/class-public-form.php:435
 msgid "You must accept the privacy policy."
 msgstr ""
 
-#: includes/class-public-form.php:422
+#: includes/class-public-form.php:439
 msgid "You must declare that you purchased as a consumer."
 msgstr ""
 
-#: includes/class-public-form.php:432
+#: includes/class-public-form.php:449
 msgid "Order number is required."
 msgstr ""
 
-#: includes/class-public-form.php:447
+#: includes/class-public-form.php:464
 msgid "The email address does not match the order."
 msgstr ""
 
-#: includes/class-public-form.php:450
+#: includes/class-public-form.php:467
 msgid "Withdrawal requests are not available for this order."
 msgstr ""
 
-#: includes/class-public-form.php:458
+#: includes/class-public-form.php:472
+msgid "This order is not eligible for a withdrawal request at its current status."
+msgstr ""
+
+#: includes/class-public-form.php:480
 msgid "The withdrawal period has expired for this order."
 msgstr ""
 
-#: includes/class-public-form.php:524
+#: includes/class-public-form.php:546
 msgid "Session expired. Please try again."
 msgstr ""
 
-#: includes/class-public-form.php:541
+#: includes/class-public-form.php:563
 msgid "This withdrawal request could not be verified."
 msgstr ""
 
 #: includes/class-shortcodes.php:15
-#: includes/woocommerce/class-wc-emails.php:151
-#: includes/woocommerce/class-wc-emails.php:192
+#: includes/woocommerce/class-wc-emails.php:164
+#: includes/woocommerce/class-wc-emails.php:205
 msgid "Right of Withdrawal"
 msgstr ""
 
@@ -946,44 +1089,47 @@ msgstr ""
 msgid "Comment: %s"
 msgstr ""
 
-#: includes/woocommerce/class-wc-checkout.php:252
-#: includes/woocommerce/class-wc-checkout.php:394
+#: includes/woocommerce/class-wc-checkout.php:312
+msgid "You must request that the service begins during the withdrawal period to proceed."
+msgstr ""
+
+#: includes/woocommerce/class-wc-checkout.php:315
 msgid "You must consent to the digital content terms to proceed."
 msgstr ""
 
-#: includes/woocommerce/class-wc-checkout.php:632
+#: includes/woocommerce/class-wc-checkout.php:719
 msgid "Digital Content Consent (Art. 16(m))"
 msgstr ""
 
-#: includes/woocommerce/class-wc-checkout.php:633
+#: includes/woocommerce/class-wc-checkout.php:720
 msgid "Service Early Consent (Art. 14(4)(a))"
 msgstr ""
 
-#: includes/woocommerce/class-wc-checkout.php:647
+#: includes/woocommerce/class-wc-checkout.php:734
 msgid "Withdrawal Consents"
 msgstr ""
 
-#: includes/woocommerce/class-wc-checkout.php:664
+#: includes/woocommerce/class-wc-checkout.php:751
 msgid "Status:"
 msgstr ""
 
-#: includes/woocommerce/class-wc-checkout.php:665
+#: includes/woocommerce/class-wc-checkout.php:752
 msgid "Timestamp:"
 msgstr ""
 
-#: includes/woocommerce/class-wc-checkout.php:667
+#: includes/woocommerce/class-wc-checkout.php:754
 msgid "User Agent:"
 msgstr ""
 
-#: includes/woocommerce/class-wc-emails.php:165
+#: includes/woocommerce/class-wc-emails.php:178
 msgid "Under EU consumer law, you have the right to withdraw from this purchase within the statutory withdrawal period. To exercise your right of withdrawal, please use the link below."
 msgstr ""
 
-#: includes/woocommerce/class-wc-emails.php:169
+#: includes/woocommerce/class-wc-emails.php:182
 msgid "Submit a withdrawal request"
 msgstr ""
 
-#: includes/woocommerce/class-wc-emails.php:193
+#: includes/woocommerce/class-wc-emails.php:206
 msgid "Under EU consumer law, you have the right to withdraw from this purchase within the statutory withdrawal period. To exercise your right of withdrawal, please visit the following link:"
 msgstr ""
 
@@ -1060,25 +1206,35 @@ msgid "Service started early (Art. 14(4)(a))"
 msgstr ""
 
 #: includes/woocommerce/class-wc-product.php:69
+msgid "Dated accommodation, transport, car rental, catering or leisure (Art. 16(l)) — excluded, no consent needed"
+msgstr ""
+
+#: includes/woocommerce/class-wc-product.php:70
 msgid "Other Article 16 exception"
 msgstr ""
 
-#: includes/woocommerce/class-wc-product.php:73
+#: includes/woocommerce/class-wc-product.php:74
 msgid "Inherit from parent"
 msgstr ""
 
-#: includes/woocommerce/class-wc-product.php:95
-#: includes/woocommerce/class-wc-product.php:157
-#: includes/woocommerce/class-wc-product.php:188
+#: includes/woocommerce/class-wc-product.php:96
+#: includes/woocommerce/class-wc-product.php:177
+#: includes/woocommerce/class-wc-product.php:208
 msgid "Withdrawal status"
 msgstr ""
 
-#: includes/woocommerce/class-wc-product.php:96
+#: includes/woocommerce/class-wc-product.php:97
 msgid "Defines how the right of withdrawal applies to this product under EU consumer law."
 msgstr ""
 
-#: includes/woocommerce/class-wc-product.php:167
-#: includes/woocommerce/class-wc-product.php:201
+#. translators: %s: effective withdrawal status label.
+#: includes/woocommerce/class-wc-product.php:116
+#, php-format
+msgid "Inherited status in effect: %s"
+msgstr ""
+
+#: includes/woocommerce/class-wc-product.php:187
+#: includes/woocommerce/class-wc-product.php:221
 msgid "Defines how the right of withdrawal applies to products in this category. Leave as \"Inherit from parent\" to use the parent category's value."
 msgstr ""
 
@@ -1138,7 +1294,7 @@ msgstr ""
 
 #: templates/emails/admin-notification.php:16
 #: templates/emails/receipt-confirmation.php:15
-#: templates/public-form-step1.php:43
+#: templates/public-form-step1.php:48
 #: templates/public-form-step2.php:27
 msgid "Order number"
 msgstr ""
@@ -1162,19 +1318,19 @@ msgid "Below is the complete content of your declaration:"
 msgstr ""
 
 #: templates/emails/receipt-confirmation.php:10
-#: templates/public-form-step1.php:32
+#: templates/public-form-step1.php:35
 #: templates/public-form-step2.php:20
 msgid "Full name"
 msgstr ""
 
 #: templates/emails/receipt-confirmation.php:12
-#: templates/public-form-step1.php:37
+#: templates/public-form-step1.php:41
 #: templates/public-form-step2.php:23
 msgid "Email address"
 msgstr ""
 
 #: templates/emails/receipt-confirmation.php:23
-#: templates/public-form-step1.php:68
+#: templates/public-form-step1.php:76
 #: templates/public-form-step2.php:65
 msgid "Products affected"
 msgstr ""
@@ -1238,21 +1394,45 @@ msgstr ""
 msgid "Deadline expired"
 msgstr ""
 
-#: templates/public-form-step1.php:58
+#: templates/public-form-step1.php:37
+msgid "As it appears on the order."
+msgstr ""
+
+#: templates/public-form-step1.php:43
+msgid "Use the same address you placed the order with, so we can match the request to it."
+msgstr ""
+
+#: templates/public-form-step1.php:50
+msgid "The reference printed on your order confirmation email."
+msgstr ""
+
+#: templates/public-form-step1.php:57
+msgid "The day you placed the order, not the day you received it."
+msgstr ""
+
+#: templates/public-form-step1.php:65
 #: templates/public-form-step2.php:35
 msgid "Full order"
 msgstr ""
 
-#: templates/public-form-step1.php:62
+#: templates/public-form-step1.php:69
 #: templates/public-form-step2.php:35
 msgid "Partial order"
 msgstr ""
 
-#: templates/public-form-step1.php:84
+#: templates/public-form-step1.php:72
+msgid "Choose \"Partial order\" to withdraw from only some of the items."
+msgstr ""
+
+#: templates/public-form-step1.php:78
+msgid "One item per line. On orders we can match, you will pick the exact items on the next screen."
+msgstr ""
+
+#: templates/public-form-step1.php:93
 msgid "I accept the privacy policy"
 msgstr ""
 
-#: templates/public-form-step1.php:89
+#: templates/public-form-step1.php:110
 msgid "Continue to review"
 msgstr ""
 

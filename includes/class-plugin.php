@@ -164,6 +164,7 @@ class Trece_WDEU_Plugin {
 		require_once TRECE_WDEU_PATH . 'includes/class-withdrawal-cpt.php';
 		require_once TRECE_WDEU_PATH . 'includes/class-public-form.php';
 		require_once TRECE_WDEU_PATH . 'includes/class-annex-form.php';
+		require_once TRECE_WDEU_PATH . 'includes/class-altcha.php';
 		require_once TRECE_WDEU_PATH . 'includes/class-shortcodes.php';
 		require_once TRECE_WDEU_PATH . 'includes/class-email-service.php';
 		require_once TRECE_WDEU_PATH . 'includes/class-gdpr.php';
@@ -172,6 +173,7 @@ class Trece_WDEU_Plugin {
 		new Trece_WDEU_CPT();
 		Trece_WDEU_Public_Form::init();
 		Trece_WDEU_Annex_Form::init();
+		Trece_WDEU_Altcha::init();
 		Trece_WDEU_Shortcodes::init();
 		Trece_WDEU_GDPR::init();
 
@@ -227,18 +229,20 @@ class Trece_WDEU_Plugin {
 	*/
 
 	/**
-	 * Conditionally enqueue front-end CSS and JS.
+	 * Conditionally enqueue the front-end stylesheet.
 	 *
-	 * Assets are loaded only on:
+	 * Loaded only on:
 	 * - The designated withdrawal page.
 	 * - Single-product pages that show an exclusion notice.
+	 *
+	 * The form itself ships no script: the scope-dependent products field is
+	 * driven by CSS `:has()`, and the rest is native HTML5 validation.
 	 *
 	 * @return void
 	 */
 	public function maybe_enqueue_frontend_assets() {
 
-		$settings = $this->get_settings();
-		$load     = false;
+		$load = false;
 
 		// Withdrawal page.
 		if ( is_page( self::get_page_id() ) ) {
@@ -259,21 +263,13 @@ class Trece_WDEU_Plugin {
 				array(),
 				TRECE_WDEU_VERSION
 			);
-
-			wp_enqueue_script(
-				'trece-wdeu-public',
-				TRECE_WDEU_URL . 'assets/js/public-form' . $suffix . '.js',
-				array(),
-				TRECE_WDEU_VERSION,
-				true
-			);
 		}
 	}
 
 	/**
-	 * Conditionally enqueue admin CSS and JS.
+	 * Conditionally enqueue the admin stylesheet.
 	 *
-	 * Assets are loaded only on plugin admin screens.
+	 * Loaded only on plugin admin screens.
 	 *
 	 * @param string $hook_suffix The current admin page hook suffix.
 	 *
@@ -299,14 +295,6 @@ class Trece_WDEU_Plugin {
 			TRECE_WDEU_URL . 'assets/css/admin' . $suffix . '.css',
 			array(),
 			TRECE_WDEU_VERSION
-		);
-
-		wp_enqueue_script(
-			'trece-wdeu-admin',
-			TRECE_WDEU_URL . 'assets/js/admin' . $suffix . '.js',
-			array( 'jquery' ),
-			TRECE_WDEU_VERSION,
-			true
 		);
 	}
 
@@ -345,8 +333,11 @@ class Trece_WDEU_Plugin {
 			'email_text_rejected'          => '',
 			'email_text_completed'         => '',
 			'accept_unmatched'             => false,
+			'use_billing_country'          => false,
+			'allowed_countries'            => array(),
 			'consumer_check'               => false,
 			'consumer_check_text'          => '',
+			'altcha_enabled'               => false,
 			'form_intro_text'              => '',
 			'consent_digital_enabled'      => true,
 			'consent_service_enabled'      => true,

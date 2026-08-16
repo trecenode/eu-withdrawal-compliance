@@ -87,7 +87,6 @@ class Trece_WDEU_CPT {
 	public function __construct() {
 		add_action( 'init', array( $this, 'register_post_type' ) );
 		add_action( 'init', array( $this, 'register_meta_keys' ) );
-		add_action( 'transition_post_status', array( $this, 'handle_status_transition' ), 10, 3 );
 	}
 
 	/*
@@ -581,33 +580,6 @@ class Trece_WDEU_CPT {
 		);
 
 		return hash( 'sha256', $payload );
-	}
-
-	/*
-	|----------------------------------------------------------------------
-	| Lifecycle Hooks
-	|----------------------------------------------------------------------
-	*/
-
-	/**
-	 * Handle WordPress post-status transitions for the CPT.
-	 *
-	 * This is kept intentionally light. Specific behaviour (e.g. sending
-	 * emails) is handled by other modules listening to the custom actions.
-	 *
-	 * @param string   $new_status New post status.
-	 * @param string   $old_status Old post status.
-	 * @param \WP_Post $post       The post object.
-	 *
-	 * @return void
-	 */
-	public function handle_status_transition( $new_status, $old_status, $post ) {
-
-		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
-			return;
-		}
-
-		// Nothing to do — individual module hooks handle business logic.
 	}
 
 	/*

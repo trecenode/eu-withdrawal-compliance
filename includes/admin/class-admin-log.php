@@ -131,7 +131,6 @@ class Trece_WDEU_Admin_Log {
 				<input type="hidden" name="page" value="trece-euwd-compliance" />
 
 				<div class="trece-wdeu-filters" style="display:flex;gap:10px;align-items:flex-end;margin:12px 0;">
-					<?php // Status filter. ?>
 					<div>
 						<label for="trece-wdeu-filter-status">
 							<strong><?php esc_html_e( 'Status', 'trece-euwd-compliance' ); ?></strong>
@@ -149,7 +148,6 @@ class Trece_WDEU_Admin_Log {
 						</select>
 					</div>
 
-					<?php // Date range filter. ?>
 					<div>
 						<label for="trece-wdeu-filter-from">
 							<strong><?php esc_html_e( 'From', 'trece-euwd-compliance' ); ?></strong>

@@ -1,5 +1,43 @@
 # Changelog
 
+## 1.9.0
+
+*Optional anti-bot check on the public form.*
+
+- **New: an ALTCHA anti-bot checkbox can be switched on for the public form**
+  (Withdrawals → Settings → General), for shops whose withdrawal page starts
+  attracting scripted submissions. It is self-hosted proof-of-work: the
+  challenge is minted and signed on your own site with a key generated on first
+  use, the widget ships with the plugin, and nothing — no request, no cookie, no
+  personal data — reaches a third party, so it adds no GDPR processor of its
+  own. Each solved challenge expires after fifteen minutes and is accepted once,
+  so one solution cannot be replayed across a batch of submissions.
+  Off by default, and deliberately so: it requires JavaScript, and the public
+  form otherwise works without it. Turn it on when you actually have a spam
+  problem. The honeypot field keeps working either way.
+  The single-use guarantee holds under concurrency: a solved challenge is
+  claimed with one atomic insert, so a batch of submissions fired at once
+  carrying the same solution yields exactly one accepted request. Claim records
+  are swept once the challenge they guard can no longer be solved.
+- **Fixed: choosing "Partial order" never revealed the products field.** The
+  script meant to reveal it looked for a radio name the form has not used, so
+  the textarea stayed hidden and a customer could not name the items they were
+  withdrawing from. It is now driven by CSS from the radio itself, which also
+  makes it work with JavaScript disabled.
+- **Fixed: every withdrawal status change wrote its order note twice.** The
+  request lifecycle added the note and a second listener added its own copy, so
+  linked orders accumulated duplicate notes. One note per change now.
+- **Removed three front-end scripts that did nothing.** The public form, the
+  admin screens and the checkout consents each shipped a script that was either
+  never loaded or bound to selectors, classes and attributes the plugin does not
+  emit. No behaviour depended on them; the public form and the admin screens now
+  load a stylesheet only. Roughly 200 lines of unused admin CSS went with them.
+- **Fixed documentation.** The README described a custom database table that the
+  plugin never creates (requests live in a custom post type and its post meta),
+  listed CSS classes that do not exist, and documented
+  `trece_wdeu_status_changed` with its arguments in the wrong order and a status
+  name the plugin never sets. All corrected.
+
 ## 1.8.0
 
 *Article 16(l) exclusions, multilingual status resolution, consent control.*

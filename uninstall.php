@@ -59,7 +59,17 @@ if ( ! empty( $trece_wdeu_posts ) ) {
 delete_option( 'trece_wdeu_settings' );
 delete_option( 'trece_wdeu_version' );
 delete_option( 'trece_wdeu_caps_setup_done' );
+delete_option( 'trece_wdeu_altcha_key' );
 delete_transient( 'trece_wdeu_latest_release' );
+
+global $wpdb;
+
+$wpdb->query(
+	$wpdb->prepare(
+		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
+		$wpdb->esc_like( 'trece_wdeu_altcha_used_' ) . '%'
+	)
+);
 
 /*
 |--------------------------------------------------------------------------

@@ -28,9 +28,6 @@
         </div>
     <?php endif; ?>
 
-    <?php // Each help text is tied to its field with aria-describedby, so a screen
-          // reader announces it together with the field instead of as loose text. ?>
-
     <div class="trece-wdeu-field trece-wdeu-field-required">
         <label for="customer_name"><?php esc_html_e( 'Full name', 'trece-euwd-compliance' ); ?></label>
         <input type="text" id="customer_name" name="customer_name" value="<?php echo esc_attr( $_POST['customer_name'] ?? '' ); ?>" aria-describedby="customer_name_desc" required>
@@ -72,7 +69,14 @@
         <p class="trece-wdeu-field-desc" id="scope_desc"><?php esc_html_e( 'Choose "Partial order" to withdraw from only some of the items.', 'trece-euwd-compliance' ); ?></p>
     </fieldset>
 
-    <div class="trece-wdeu-field" id="trece_wdeu_products_wrapper" style="<?php echo (isset($_POST['scope']) && $_POST['scope'] === 'partial') ? '' : 'display:none;'; ?>">
+    <?php
+    // Two layers, because the stylesheet is only enqueued on the withdrawal page
+    // and on product pages: `hidden` is the server-rendered state, correct on its
+    // own wherever the shortcode is embedded without the CSS, and the :has() rule
+    // in public-form.css takes over live when the stylesheet is present.
+    $trece_wdeu_partial = isset( $_POST['scope'] ) && 'partial' === $_POST['scope'];
+    ?>
+    <div class="trece-wdeu-field" id="trece_wdeu_products_wrapper" <?php echo $trece_wdeu_partial ? '' : 'hidden'; ?>>
         <label for="products"><?php esc_html_e( 'Products affected', 'trece-euwd-compliance' ); ?></label>
         <textarea id="products" name="products" rows="3" aria-describedby="products_desc"><?php echo esc_textarea( $_POST['products'] ?? '' ); ?></textarea>
         <p class="trece-wdeu-field-desc" id="products_desc"><?php esc_html_e( 'One item per line. On orders we can match, you will pick the exact items on the next screen.', 'trece-euwd-compliance' ); ?></p>

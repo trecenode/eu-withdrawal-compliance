@@ -15,12 +15,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Class Trece_WDEU_WC_MyAccount
- *
- * Handles:
- * - Registering the `withdrawal` rewrite endpoint.
- * - Adding the "Right of withdrawal" menu item to My Account.
- * - Rendering the endpoint content via a template.
- * - Calculating withdrawal deadlines per order.
  */
 class Trece_WDEU_WC_MyAccount {
 
@@ -41,15 +35,7 @@ class Trece_WDEU_WC_MyAccount {
 	 * ----------------------------------------------------------------*/
 
 	public function add_native_orders_action( $actions, $order ) {
-		$settings = get_option( 'trece_wdeu_settings', array() );
-		$defaults = array(
-			'deadline_days'      => 14,
-			'deadline_basis'     => 'order_date',
-			'grace_days'         => 0,
-			'eligible_statuses'  => array( 'processing', 'completed' ),
-			'withdrawal_page_id' => 0,
-		);
-		$settings = wp_parse_args( $settings, $defaults );
+		$settings = Trece_WDEU_Plugin::instance()->get_settings();
 
 		$eligible_statuses = Trece_WDEU_Plugin::get_eligible_statuses();
 
@@ -168,17 +154,7 @@ class Trece_WDEU_WC_MyAccount {
 			return;
 		}
 
-		$settings = get_option( 'trece_wdeu_settings', array() );
-
-		$defaults = array(
-			'deadline_days'      => 14,
-			'deadline_basis'     => 'order_date',
-			'grace_days'         => 0,
-			'eligible_statuses'  => array( 'processing', 'completed' ),
-			'withdrawal_page_id' => 0,
-		);
-
-		$settings = wp_parse_args( $settings, $defaults );
+		$settings = Trece_WDEU_Plugin::instance()->get_settings();
 
 		// Query customer orders in eligible statuses.
 		$eligible_statuses = Trece_WDEU_Plugin::get_eligible_statuses();
@@ -333,23 +309,14 @@ class Trece_WDEU_WC_MyAccount {
 	 */
 	private function get_order_withdrawal_status( $order_id ) {
 
-		$requests = get_posts(
-			array(
-				'post_type'      => 'trece_withdrawal',
-				'posts_per_page' => 1,
-				'post_status'    => 'any',
-				'meta_key'       => '_trece_wdeu_wc_order_id',
-				'meta_value'     => $order_id,
-				'fields'         => 'ids',
-			)
-		);
+		$request_id = Trece_WDEU_CPT::get_withdrawal_by_order( $order_id );
 
-		if ( empty( $requests ) ) {
+		if ( ! $request_id ) {
 			return null;
 		}
 
-		$status = get_post_meta( $requests[0], '_trece_wdeu_status', true );
+		$status = get_post_meta( $request_id, '_trece_wdeu_status', true );
 
-		return ! empty( $status ) ? $status : get_post_status( $requests[0] );
+		return ! empty( $status ) ? $status : get_post_status( $request_id );
 	}
 }

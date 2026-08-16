@@ -66,15 +66,7 @@ class Trece_WDEU_WC_Emails {
 			return;
 		}
 
-		$settings = get_option( 'trece_wdeu_settings', array() );
-
-		$defaults = array(
-			'show_in_emails'     => true,
-			'eligible_statuses'  => array( 'processing', 'completed' ),
-			'withdrawal_page_id' => 0,
-		);
-
-		$settings = wp_parse_args( $settings, $defaults );
+		$settings = Trece_WDEU_Plugin::instance()->get_settings();
 
 		// Check the show_in_emails flag.
 		if ( empty( $settings['show_in_emails'] ) ) {
@@ -108,7 +100,6 @@ class Trece_WDEU_WC_Emails {
 			return;
 		}
 
-		// Respect country applicability.
 		if ( class_exists( 'Trece_WDEU_WC_Checkout' )
 			&& ! Trece_WDEU_WC_Checkout::country_in_scope( $order->get_billing_country() ) ) {
 			return;
@@ -116,8 +107,6 @@ class Trece_WDEU_WC_Emails {
 
 		$args = array( 'order_number' => $order->get_order_number() );
 
-		// Guest orders: append a one-click tokenized auto-start link so the
-		// customer reaches the review step without re-entering order details.
 		if ( ! $order->get_customer_id() ) {
 			$args['auto_withdraw'] = 1;
 			$args['token']         = self::get_guest_token( $order );

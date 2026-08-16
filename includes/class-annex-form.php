@@ -88,7 +88,6 @@ class Trece_WDEU_Annex_Form {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
     <title><?php echo esc_html($title); ?></title>
-    <?php // wp_head() never runs on this view, so the stylesheet is printed by hand. ?>
     <?php wp_print_styles(['trece-wdeu-annex-print']); ?>
 </head>
 <body>
@@ -96,7 +95,6 @@ class Trece_WDEU_Annex_Form {
         <a href="<?php echo esc_url(get_permalink($page_id)); ?>" rel="noopener nofollow">
             &larr; <?php esc_html_e('Back to the withdrawal page', 'trece-euwd-compliance'); ?>
         </a>
-        <?php // Opening the print dialog is the visitor's call, not ours. ?>
         <button type="button" onclick="window.print()">
             <?php esc_html_e('Print / Save as PDF', 'trece-euwd-compliance'); ?>
         </button>
