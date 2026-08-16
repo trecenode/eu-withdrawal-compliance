@@ -160,11 +160,34 @@ class Trece_WDEU_Settings {
 			__( 'Optional checkbox shown when the cart contains a service started within the withdrawal period. If accepted, a later withdrawal can be charged pro rata; without it, an early withdrawal forces a full refund.', 'trece-euwd-compliance' )
 		);
 		$this->add_field( 'checkout_consents', 'consent_service_text', __( 'Service Early Performance Consent Text [MANDATORY]', 'trece-euwd-compliance' ), 'render_textarea_field' );
+		$this->add_field(
+			'checkout_consents',
+			'consent_service_required',
+			__( 'Require the Service Consent to Place the Order [OPTIONAL]', 'trece-euwd-compliance' ),
+			'render_checkbox_field',
+			__( 'Off by default: asking for the service to start inside the withdrawal period is the customer\'s choice. Turn it on only when your service always starts there (live sessions, bookings), where placing the order without that request makes no sense.', 'trece-euwd-compliance' )
+		);
 
 		// ── Excluded Notices ───────────────────────────────────────────
 		$this->add_field( 'excluded_notices', 'show_excluded_notices_on_products', __( 'Show Exclusion Notice on Product Page [RECOMMENDED]', 'trece-euwd-compliance' ), 'render_checkbox_field' );
 		$this->add_field( 'excluded_notices', 'excluded_notice_other_title', __( 'Other Exclusion Notice Title [RECOMMENDED]', 'trece-euwd-compliance' ), 'render_text_field' );
 		$this->add_field( 'excluded_notices', 'excluded_notice_other_body', __( 'Other Exclusion Notice Body [RECOMMENDED]', 'trece-euwd-compliance' ), 'render_textarea_field' );
+		$this->add_field(
+			'excluded_notices',
+			'excluded_notice_dated_title',
+			__( 'Dated Services Notice Title (Art. 16(l)) [RECOMMENDED]', 'trece-euwd-compliance' ),
+			'render_text_field',
+			__( 'Shown on products marked as dated accommodation, transport, car rental, catering or leisure.', 'trece-euwd-compliance' )
+		);
+		$this->add_field( 'excluded_notices', 'excluded_notice_dated_body', __( 'Dated Services Notice Body (Art. 16(l)) [RECOMMENDED]', 'trece-euwd-compliance' ), 'render_textarea_field' );
+		$this->add_field(
+			'excluded_notices',
+			'excluded_notice_digital_title',
+			__( 'Digital Content Notice Title (Art. 16(m)) [OPTIONAL]', 'trece-euwd-compliance' ),
+			'render_text_field',
+			__( 'Shown on digital-content products. The right is not lost upfront: it ends once the customer consents at checkout and the content is supplied. Leave both fields empty to show nothing.', 'trece-euwd-compliance' )
+		);
+		$this->add_field( 'excluded_notices', 'excluded_notice_digital_body', __( 'Digital Content Notice Body (Art. 16(m)) [OPTIONAL]', 'trece-euwd-compliance' ), 'render_textarea_field' );
 
 		// ── Trader Info ────────────────────────────────────────────────
 		$this->add_field(
@@ -261,6 +284,16 @@ class Trece_WDEU_Settings {
 		<div class="wrap">
 			<h1><?php echo esc_html__( 'Withdrawal EU Law Compliance — Settings', 'trece-euwd-compliance' ); ?></h1>
 
+			<?php $page_warning = $this->get_page_warning(); ?>
+			<?php if ( '' !== $page_warning ) : ?>
+				<div class="notice notice-error inline" style="margin-bottom:20px;">
+					<p>
+						<strong><?php echo esc_html__( 'Withdrawal page', 'trece-euwd-compliance' ); ?>:</strong>
+						<?php echo esc_html( $page_warning ); ?>
+					</p>
+				</div>
+			<?php endif; ?>
+
 			<div class="notice notice-warning inline" style="margin-bottom:20px;">
 				<p>
 					<strong><?php echo esc_html__( 'Legal Disclaimer', 'trece-euwd-compliance' ); ?>:</strong>
@@ -282,6 +315,48 @@ class Trece_WDEU_Settings {
 			</form>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Health check of the configured withdrawal page.
+	 *
+	 * Every front-end link the plugin prints (order emails, My Account, product
+	 * notice, shortcodes, Annex I.B) points at this page. Deleted, unpublished
+	 * or emptied of the shortcode by mistake, they all lead nowhere and nothing
+	 * says so — hence the check on the screen where it gets fixed.
+	 *
+	 * @return string Warning text, or an empty string when the page is fine.
+	 */
+	private function get_page_warning() {
+
+		$page_id = absint( $this->get_field_value( 'withdrawal_page_id' ) );
+
+		if ( ! $page_id ) {
+			return __( 'No page is selected, so the withdrawal form is not reachable. Pick the page that contains the [trece_withdrawal_form] shortcode.', 'trece-euwd-compliance' );
+		}
+
+		$page = get_post( $page_id );
+
+		if ( ! $page || 'page' !== $page->post_type ) {
+			return __( 'The selected page no longer exists. Pick another one.', 'trece-euwd-compliance' );
+		}
+
+		if ( 'trash' === $page->post_status ) {
+			return __( 'The selected page is in the trash, so customers following a withdrawal link reach a "not found" page.', 'trece-euwd-compliance' );
+		}
+
+		if ( 'publish' !== $page->post_status ) {
+			return __( 'The selected page is not published, so only logged-in editors can see it.', 'trece-euwd-compliance' );
+		}
+
+		// An empty page is left alone: a page builder may render the shortcode
+		// from its own storage instead of post_content.
+		if ( '' !== trim( (string) $page->post_content )
+			&& ! has_shortcode( $page->post_content, 'trece_withdrawal_form' ) ) {
+			return __( 'The selected page no longer contains the [trece_withdrawal_form] shortcode, so it shows no form.', 'trece-euwd-compliance' );
+		}
+
+		return '';
 	}
 
 	/*
@@ -667,8 +742,9 @@ class Trece_WDEU_Settings {
 			: 'advisory';
 
 		// ── Checkout Consents ──────────────────────────────────────────
-		$clean['consent_digital_enabled'] = ! empty( $input['consent_digital_enabled'] );
-		$clean['consent_service_enabled'] = ! empty( $input['consent_service_enabled'] );
+		$clean['consent_digital_enabled']  = ! empty( $input['consent_digital_enabled'] );
+		$clean['consent_service_enabled']  = ! empty( $input['consent_service_enabled'] );
+		$clean['consent_service_required'] = ! empty( $input['consent_service_required'] );
 
 		$clean['consent_digital_text'] = isset( $input['consent_digital_text'] )
 			? sanitize_textarea_field( $input['consent_digital_text'] )
@@ -681,13 +757,14 @@ class Trece_WDEU_Settings {
 		// ── Excluded Notices ───────────────────────────────────────────
 		$clean['show_excluded_notices_on_products'] = ! empty( $input['show_excluded_notices_on_products'] );
 
-		$clean['excluded_notice_other_title'] = isset( $input['excluded_notice_other_title'] )
-			? sanitize_text_field( $input['excluded_notice_other_title'] )
-			: '';
+		foreach ( array( 'other', 'dated', 'digital' ) as $notice_type ) {
 
-		$clean['excluded_notice_other_body'] = isset( $input['excluded_notice_other_body'] )
-			? sanitize_textarea_field( $input['excluded_notice_other_body'] )
-			: '';
+			$title_key = 'excluded_notice_' . $notice_type . '_title';
+			$body_key  = 'excluded_notice_' . $notice_type . '_body';
+
+			$clean[ $title_key ] = isset( $input[ $title_key ] ) ? sanitize_text_field( $input[ $title_key ] ) : '';
+			$clean[ $body_key ]  = isset( $input[ $body_key ] ) ? sanitize_textarea_field( $input[ $body_key ] ) : '';
+		}
 
 		// ── Trader Info ────────────────────────────────────────────────
 		$clean['annex_enabled']  = ! empty( $input['annex_enabled'] );

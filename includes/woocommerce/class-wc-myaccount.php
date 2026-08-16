@@ -51,7 +51,7 @@ class Trece_WDEU_WC_MyAccount {
 		);
 		$settings = wp_parse_args( $settings, $defaults );
 
-		$eligible_statuses = array_map( 'sanitize_text_field', (array) $settings['eligible_statuses'] );
+		$eligible_statuses = Trece_WDEU_Plugin::get_eligible_statuses();
 
 		if ( in_array( $order->get_status(), $eligible_statuses, true ) ) {
 			if ( $this->is_deadline_open( $order, $settings )
@@ -181,7 +181,7 @@ class Trece_WDEU_WC_MyAccount {
 		$settings = wp_parse_args( $settings, $defaults );
 
 		// Query customer orders in eligible statuses.
-		$eligible_statuses = array_map( 'sanitize_text_field', (array) $settings['eligible_statuses'] );
+		$eligible_statuses = Trece_WDEU_Plugin::get_eligible_statuses();
 
 		$orders = wc_get_orders(
 			array(

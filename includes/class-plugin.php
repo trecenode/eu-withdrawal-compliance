@@ -350,6 +350,7 @@ class Trece_WDEU_Plugin {
 			'form_intro_text'              => '',
 			'consent_digital_enabled'      => true,
 			'consent_service_enabled'      => true,
+			'consent_service_required'     => false,
 			'annex_enabled'                => true,
 			'manager_roles'                => array(),
 			'consent_digital_text'         => __(
@@ -363,6 +364,16 @@ class Trece_WDEU_Plugin {
 			'excluded_notice_other_title'   => __( 'No right of withdrawal', 'trece-euwd-compliance' ),
 			'excluded_notice_other_body'    => __(
 				'This product is exempt from the right of withdrawal under Article 16 of Directive 2011/83/EU.',
+				'trece-euwd-compliance'
+			),
+			'excluded_notice_digital_title' => __( 'Digital content: withdrawal right lost on delivery', 'trece-euwd-compliance' ),
+			'excluded_notice_digital_body'  => __(
+				'This is digital content supplied immediately. At checkout you will be asked to consent to that immediate supply; once you do and the content is delivered, the right of withdrawal is lost under Article 16(m) of Directive 2011/83/EU.',
+				'trece-euwd-compliance'
+			),
+			'excluded_notice_dated_title'   => __( 'No right of withdrawal', 'trece-euwd-compliance' ),
+			'excluded_notice_dated_body'    => __(
+				'Accommodation, transport of goods, vehicle rental, catering and leisure services provided on a specific date or period are exempt from the right of withdrawal under Article 16(l) of Directive 2011/83/EU.',
 				'trece-euwd-compliance'
 			),
 			'show_excluded_notices_on_products' => true,
@@ -389,6 +400,148 @@ class Trece_WDEU_Plugin {
 	 */
 	public function is_woocommerce_active() {
 		return $this->woocommerce_active;
+	}
+
+	/**
+	 * WooCommerce order statuses a withdrawal request may be opened for.
+	 *
+	 * @return string[] Status slugs, without the `wc-` prefix.
+	 */
+	public static function get_eligible_statuses() {
+
+		$statuses = self::instance()->get_settings()['eligible_statuses'];
+		$statuses = is_array( $statuses ) ? $statuses : array( 'processing', 'completed' );
+		$statuses = array_map( 'sanitize_text_field', $statuses );
+
+		/**
+		 * Filter the order statuses that make an order eligible for withdrawal.
+		 *
+		 * @since 1.8.0
+		 *
+		 * @param string[] $statuses Status slugs from the settings.
+		 */
+		return (array) apply_filters( 'trece_wdeu_eligible_statuses', $statuses );
+	}
+
+	/*
+	|----------------------------------------------------------------------
+	| Multilingual Source Resolution (WPML / Polylang)
+	|----------------------------------------------------------------------
+	*/
+
+	/**
+	 * Resolve a post to its counterpart in the site's default language.
+	 *
+	 * Withdrawal statuses are set on the product the merchant edits, which on a
+	 * multilingual shop is normally the original-language one. Without this, a
+	 * customer browsing a translation buys a product the plugin sees as
+	 * `standard`: no exclusion notice, no checkout consent, no excluded items
+	 * recorded on the order. Returns the ID unchanged on single-language sites.
+	 *
+	 * @param int    $post_id   Post ID in the current language.
+	 * @param string $post_type Post type (`product`, `page`, …).
+	 *
+	 * @return int Source post ID, or the given ID when there is nothing to map.
+	 */
+	public static function get_source_post_id( $post_id, $post_type = 'post' ) {
+
+		$post_id = absint( $post_id );
+
+		if ( ! $post_id ) {
+			return 0;
+		}
+
+		// Polylang.
+		if ( function_exists( 'pll_get_post' ) && function_exists( 'pll_default_language' ) ) {
+
+			$default = pll_default_language();
+
+			if ( $default ) {
+				$source = (int) pll_get_post( $post_id, $default );
+
+				if ( $source ) {
+					return $source;
+				}
+			}
+		}
+
+		// WPML.
+		if ( has_filter( 'wpml_object_id' ) ) {
+
+			$default = (string) apply_filters( 'wpml_default_language', null ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Consuming WPML's own documented filter.
+
+			if ( '' !== $default ) {
+				$source = (int) apply_filters( 'wpml_object_id', $post_id, $post_type, true, $default ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Consuming WPML's own documented filter.
+
+				if ( $source ) {
+					return $source;
+				}
+			}
+		}
+
+		return $post_id;
+	}
+
+	/**
+	 * Resolve a term to its counterpart in the site's default language.
+	 *
+	 * Same rationale as {@see self::get_source_post_id()}, for the category-level
+	 * withdrawal status.
+	 *
+	 * @param int    $term_id  Term ID in the current language.
+	 * @param string $taxonomy Taxonomy name.
+	 *
+	 * @return int Source term ID, or the given ID when there is nothing to map.
+	 */
+	public static function get_source_term_id( $term_id, $taxonomy = 'product_cat' ) {
+
+		$term_id = absint( $term_id );
+
+		if ( ! $term_id ) {
+			return 0;
+		}
+
+		// Polylang.
+		if ( function_exists( 'pll_get_term' ) && function_exists( 'pll_default_language' ) ) {
+
+			$default = pll_default_language();
+
+			if ( $default ) {
+				$source = (int) pll_get_term( $term_id, $default );
+
+				if ( $source ) {
+					return $source;
+				}
+			}
+		}
+
+		// WPML.
+		if ( has_filter( 'wpml_object_id' ) ) {
+
+			$default = (string) apply_filters( 'wpml_default_language', null ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Consuming WPML's own documented filter.
+
+			if ( '' !== $default ) {
+				$source = (int) apply_filters( 'wpml_object_id', $term_id, $taxonomy, true, $default ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Consuming WPML's own documented filter.
+
+				if ( $source ) {
+					return $source;
+				}
+			}
+		}
+
+		return $term_id;
+	}
+
+	/**
+	 * Whether a multilingual plugin able to map translations is active.
+	 *
+	 * Lets callers skip the source lookups entirely on single-language sites.
+	 *
+	 * @return bool
+	 */
+	public static function is_multilingual() {
+
+		return function_exists( 'pll_get_post' ) || has_filter( 'wpml_object_id' );
 	}
 
 	/*

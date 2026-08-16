@@ -343,7 +343,20 @@ class Trece_WDEU_Public_Form {
 
 		$settings = Trece_WDEU_Plugin::instance()->get_settings();
 
-		$days = intval( $settings['deadline_days'] ) + intval( $settings['grace_days'] );
+		/**
+		 * Filter the grace days added on top of the withdrawal period.
+		 *
+		 * Separate from the total below so a shop can extend only its own margin
+		 * (shipping lead time, holidays) without restating the statutory period.
+		 *
+		 * @since 1.8.0
+		 *
+		 * @param int      $grace_days Grace days from the settings.
+		 * @param WC_Order $order      Order being checked.
+		 */
+		$grace_days = (int) apply_filters( 'trece_wdeu_grace_days', intval( $settings['grace_days'] ), $order );
+
+		$days = intval( $settings['deadline_days'] ) + $grace_days;
 		$days = apply_filters( 'trece_wdeu_withdrawal_deadline_days', $days, $order );
 
 		$start_date = ( 'completion_date' === $settings['deadline_basis'] )
@@ -370,6 +383,10 @@ class Trece_WDEU_Public_Form {
 	 * @return bool
 	 */
 	private static function can_auto_withdraw( $order, $guest_token ) {
+
+		if ( ! in_array( $order->get_status(), Trece_WDEU_Plugin::get_eligible_statuses(), true ) ) {
+			return false;
+		}
 
 		$customer_id = (int) $order->get_customer_id();
 
@@ -448,6 +465,11 @@ class Trece_WDEU_Public_Form {
 						}
 					} elseif ( class_exists( 'Trece_WDEU_WC_Checkout' ) && ! Trece_WDEU_WC_Checkout::country_in_scope( $order->get_billing_country() ) ) {
 						$errors[] = __( 'Withdrawal requests are not available for this order.', 'trece-euwd-compliance' );
+					} elseif ( ! in_array( $order->get_status(), Trece_WDEU_Plugin::get_eligible_statuses(), true ) ) {
+						// Same gate the My Account button uses, so a link kept from
+						// an older email cannot open a request on a cancelled or
+						// refunded order the merchant excluded on purpose.
+						$errors[] = __( 'This order is not eligible for a withdrawal request at its current status.', 'trece-euwd-compliance' );
 					} else {
 						$settings      = Trece_WDEU_Plugin::instance()->get_settings();
 						$deadline_flag = self::deadline_passed( $order );
@@ -586,11 +608,20 @@ class Trece_WDEU_Public_Form {
 				Trece_WDEU_Email_Service::send_receipt_email( $post_id );
 				Trece_WDEU_Email_Service::send_admin_notification( $post_id );
 
+				// Security plugins that lock down /wp-admin/ can strip the referer
+				// before the submission is dispatched; without the fallback the
+				// customer lands on the site home instead of the success screen.
+				$return_to = wp_get_referer();
+
+				if ( ! $return_to ) {
+					$return_to = Trece_WDEU_Plugin::get_page_url();
+				}
+
 				$redirect_url = add_query_arg( [
 					'success' => 1,
 					'id'      => $post_id,
 					'hash'    => $hash,
-				], wp_get_referer() );
+				], $return_to );
 
 				wp_safe_redirect( $redirect_url );
 				exit;

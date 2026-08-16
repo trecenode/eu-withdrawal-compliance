@@ -1,5 +1,5 @@
 .claude/
 node_modules/
 package-lock.json
-# DevNotes – private dev annotations (never ship to clients)
-.vscode/dev-notes.json
+# Huginn
+.vscode/huginn-notes.json

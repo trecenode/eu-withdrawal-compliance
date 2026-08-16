@@ -66,6 +66,7 @@ class Trece_WDEU_WC_Product {
 			'standard'        => __( 'Standard (14-day right of withdrawal)', 'trece-euwd-compliance' ),
 			'digital_content' => __( 'Digital content (Art. 16(m))', 'trece-euwd-compliance' ),
 			'service_early'   => __( 'Service started early (Art. 14(4)(a))', 'trece-euwd-compliance' ),
+			'dated_services'  => __( 'Dated accommodation, transport, car rental, catering or leisure (Art. 16(l)) — excluded, no consent needed', 'trece-euwd-compliance' ),
 			'other_article16' => __( 'Other Article 16 exception', 'trece-euwd-compliance' ),
 		);
 
@@ -98,6 +99,25 @@ class Trece_WDEU_WC_Product {
 				'options'     => self::get_status_options(),
 			)
 		);
+
+		// A product with no status of its own inherits one — from its categories,
+		// or from the original-language product on a multilingual shop. Saying so
+		// here stops a translation from looking unflagged when it is not.
+		global $post;
+
+		if ( $post && '' === (string) get_post_meta( $post->ID, '_trece_wdeu_withdrawal_status', true ) ) {
+
+			$effective = self::get_product_withdrawal_status( $post->ID );
+			$labels    = self::get_status_options();
+
+			echo '<p class="form-field" style="padding:0 12px;">';
+			printf(
+				/* translators: %s: effective withdrawal status label. */
+				esc_html__( 'Inherited status in effect: %s', 'trece-euwd-compliance' ),
+				'<strong>' . esc_html( isset( $labels[ $effective ] ) ? $labels[ $effective ] : $effective ) . '</strong>'
+			);
+			echo '</p>';
+		}
 
 		echo '</div>';
 
@@ -271,9 +291,16 @@ class Trece_WDEU_WC_Product {
 
 		$status = self::get_product_withdrawal_status( $product_id );
 
-		// Only "other Article 16 exception" products get a product-page notice.
-		// digital_content is handled via the mandatory checkout consent checkbox instead.
-		if ( 'other_article16' !== $status ) {
+		// One notice text per status that changes what the buyer may expect.
+		// `service_early` is deliberately absent: the right is not lost there, it
+		// only becomes pro-rated, and the checkout consent already states that.
+		$notice_keys = array(
+			'other_article16' => 'other',
+			'dated_services'  => 'dated',
+			'digital_content' => 'digital',
+		);
+
+		if ( ! isset( $notice_keys[ $status ] ) ) {
 			return;
 		}
 
@@ -283,8 +310,12 @@ class Trece_WDEU_WC_Product {
 			return;
 		}
 
-		$title = $settings['excluded_notice_other_title'];
-		$body  = $settings['excluded_notice_other_body'];
+		$title = $settings[ 'excluded_notice_' . $notice_keys[ $status ] . '_title' ];
+		$body  = $settings[ 'excluded_notice_' . $notice_keys[ $status ] . '_body' ];
+
+		if ( '' === trim( (string) $title ) && '' === trim( (string) $body ) ) {
+			return;
+		}
 
 		$html = '<div class="trece-wdeu-excluded-notice">';
 		$html .= '<strong>' . esc_html( $title ) . '</strong>';
@@ -322,28 +353,70 @@ class Trece_WDEU_WC_Product {
 	 * Determine the effective withdrawal status for a product.
 	 *
 	 * Resolution order:
-	 *  1. Product-level meta `_trece_wdeu_withdrawal_status`.
-	 *  2. Direct product categories (term meta), then parent categories
+	 *  1. Product-level meta `_trece_wdeu_withdrawal_status`. For a variation,
+	 *     its own meta first, then its parent's — the status is set on the
+	 *     parent product, but carts and order lines report the variation ID.
+	 *  2. On a multilingual site, the same lookup on the original-language
+	 *     product, so a translation inherits the status set on its source. An
+	 *     explicit status on the translation still wins (step 1).
+	 *  3. Direct product categories (term meta), then parent categories
 	 *     walking up the hierarchy (inheritance).
-	 *  3. Default: 'standard'.
+	 *  4. Default: 'standard'.
 	 *
-	 * @param int $product_id Product (post) ID.
+	 * @param int $product_id Product / variation (post) ID.
 	 *
-	 * @return string One of standard|digital_content|service_early|other_article16.
+	 * @return string One of standard|digital_content|service_early|dated_services|other_article16.
 	 */
 	public static function get_product_withdrawal_status( $product_id ) {
 
-		// 1. Product-level meta.
-		$status = get_post_meta( $product_id, '_trece_wdeu_withdrawal_status', true );
+		$product_id = absint( $product_id );
 
-		if ( ! empty( $status ) ) {
-			return $status;
+		if ( ! $product_id ) {
+			return 'standard';
 		}
 
-		// 2. Category-level meta with ancestor walk.
-		$terms = wp_get_post_terms( $product_id, 'product_cat', array( 'fields' => 'ids' ) );
+		// Variations carry no status of their own in the editor; the parent's
+		// applies. Its own meta is still honoured if something set one.
+		$parent_id = ( 'product_variation' === get_post_type( $product_id ) )
+			? (int) wp_get_post_parent_id( $product_id )
+			: 0;
 
-		if ( ! is_wp_error( $terms ) && ! empty( $terms ) ) {
+		$candidates = array( $product_id );
+
+		if ( $parent_id ) {
+			$candidates[] = $parent_id;
+		}
+
+		// Original-language product, when a translation was passed in.
+		if ( Trece_WDEU_Plugin::is_multilingual() ) {
+			foreach ( $candidates as $candidate_id ) {
+				$source_id = Trece_WDEU_Plugin::get_source_post_id( $candidate_id, get_post_type( $candidate_id ) );
+
+				if ( $source_id && ! in_array( $source_id, $candidates, true ) ) {
+					$candidates[] = $source_id;
+				}
+			}
+		}
+
+		// 1-2. Product-level meta, own language first.
+		foreach ( $candidates as $candidate_id ) {
+			$status = get_post_meta( $candidate_id, '_trece_wdeu_withdrawal_status', true );
+
+			if ( ! empty( $status ) ) {
+				return $status;
+			}
+		}
+
+		// 3. Category-level meta with ancestor walk. A translated product carries
+		// translated categories, so each term is resolved back to its source too.
+		foreach ( $candidates as $candidate_id ) {
+
+			$terms = wp_get_post_terms( $candidate_id, 'product_cat', array( 'fields' => 'ids' ) );
+
+			if ( is_wp_error( $terms ) || empty( $terms ) ) {
+				continue;
+			}
+
 			foreach ( $terms as $term_id ) {
 				$cat_status = self::resolve_category_status( $term_id );
 
@@ -353,7 +426,7 @@ class Trece_WDEU_WC_Product {
 			}
 		}
 
-		// 3. Default.
+		// 4. Default.
 		return 'standard';
 	}
 
@@ -362,6 +435,9 @@ class Trece_WDEU_WC_Product {
 	 *
 	 * Exclusion rules (Art. 16):
 	 *  - other_article16        → always excluded.
+	 *  - dated_services         → always excluded (Art. 16(l): accommodation,
+	 *                             transport, car rental, catering or leisure
+	 *                             tied to a specific date or period).
 	 *  - service_early          → excluded once the customer consented to early
 	 *                             commencement.
 	 *  - digital_content        → for downloadable products, excluded only once
@@ -401,7 +477,7 @@ class Trece_WDEU_WC_Product {
 
 			$excluded = false;
 
-			if ( 'other_article16' === $status ) {
+			if ( 'other_article16' === $status || 'dated_services' === $status ) {
 				$excluded = true;
 			} elseif ( 'service_early' === $status ) {
 				$excluded = $service_consent;
@@ -452,20 +528,34 @@ class Trece_WDEU_WC_Product {
 	 */
 	private static function resolve_category_status( $term_id ) {
 
-		$status = get_term_meta( $term_id, '_trece_wdeu_withdrawal_status', true );
+		$term_ids = array( absint( $term_id ) );
 
-		if ( ! empty( $status ) ) {
-			return $status;
+		// On a multilingual site the status lives on the original-language term.
+		if ( Trece_WDEU_Plugin::is_multilingual() ) {
+			$source_id = Trece_WDEU_Plugin::get_source_term_id( $term_id, 'product_cat' );
+
+			if ( $source_id && ! in_array( $source_id, $term_ids, true ) ) {
+				$term_ids[] = $source_id;
+			}
 		}
 
-		// Walk up parent categories.
-		$ancestors = get_ancestors( $term_id, 'product_cat', 'taxonomy' );
+		foreach ( $term_ids as $current_id ) {
 
-		foreach ( $ancestors as $ancestor_id ) {
-			$ancestor_status = get_term_meta( $ancestor_id, '_trece_wdeu_withdrawal_status', true );
+			$status = get_term_meta( $current_id, '_trece_wdeu_withdrawal_status', true );
 
-			if ( ! empty( $ancestor_status ) ) {
-				return $ancestor_status;
+			if ( ! empty( $status ) ) {
+				return $status;
+			}
+
+			// Walk up parent categories.
+			$ancestors = get_ancestors( $current_id, 'product_cat', 'taxonomy' );
+
+			foreach ( $ancestors as $ancestor_id ) {
+				$ancestor_status = get_term_meta( $ancestor_id, '_trece_wdeu_withdrawal_status', true );
+
+				if ( ! empty( $ancestor_status ) ) {
+					return $ancestor_status;
+				}
 			}
 		}
 

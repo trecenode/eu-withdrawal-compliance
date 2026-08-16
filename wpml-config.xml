@@ -12,8 +12,13 @@
 			<key name="consent_service_text" />
 			<key name="excluded_notice_other_title" />
 			<key name="excluded_notice_other_body" />
+			<key name="excluded_notice_dated_title" />
+			<key name="excluded_notice_dated_body" />
+			<key name="excluded_notice_digital_title" />
+			<key name="excluded_notice_digital_body" />
 			<key name="consumer_check_text" />
 			<key name="form_intro_text" />
+			<key name="trader_address" />
 			<key name="email_from_name" />
 			<key name="email_text_accepted" />
 			<key name="email_text_rejected" />

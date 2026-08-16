@@ -29,8 +29,33 @@ class Trece_WDEU_WC_Checkout {
 	 */
 	public function __construct() {
 
-		// Classic (shortcode) checkout.
-		add_action( 'woocommerce_review_order_before_submit', array( $this, 'render_consent_checkboxes' ) );
+		// Classic (shortcode) checkout. The render hook is filterable: shops that
+		// need the checkboxes elsewhere (order review panel, above the payment
+		// methods) move them without forking, and an empty hook suppresses the
+		// render for a theme that prints them itself.
+		/**
+		 * Filter the checkout hook the consent checkboxes are rendered on.
+		 *
+		 * @since 1.8.0
+		 *
+		 * @param string $hook Checkout action name. Empty string to suppress.
+		 */
+		$hook = (string) apply_filters( 'trece_wdeu_consent_hook', 'woocommerce_review_order_before_submit' );
+
+		/**
+		 * Filter the priority the consent checkboxes are rendered with.
+		 *
+		 * @since 1.8.0
+		 *
+		 * @param int    $priority Hook priority.
+		 * @param string $hook     Hook the checkboxes render on.
+		 */
+		$priority = (int) apply_filters( 'trece_wdeu_consent_hook_priority', 10, $hook );
+
+		if ( '' !== $hook ) {
+			add_action( $hook, array( $this, 'render_consent_checkboxes' ), $priority );
+		}
+
 		add_action( 'woocommerce_after_checkout_validation', array( $this, 'validate_consent_checkboxes' ) );
 		add_action( 'woocommerce_checkout_create_order', array( $this, 'save_consent_data' ), 10, 2 );
 
@@ -225,8 +250,11 @@ class Trece_WDEU_WC_Checkout {
 	/**
 	 * Validate that required consent checkboxes are checked.
 	 *
-	 * Digital-content consent is MANDATORY – it blocks the order.
-	 * Service-early consent is OPTIONAL.
+	 * Digital-content consent (Art. 16(m)) is mandatory by default; the
+	 * service-early one (Art. 14(4)(a)) is optional, because asking for the
+	 * service to start inside the withdrawal window is the customer's choice —
+	 * shops whose service always starts there can make it mandatory from the
+	 * settings. Both are overridable through `trece_wdeu_consent_is_required`.
 	 *
 	 * Hooked to `woocommerce_after_checkout_validation` rather than the earlier
 	 * `woocommerce_checkout_process`. Both run on a normal "Place order"
@@ -245,15 +273,72 @@ class Trece_WDEU_WC_Checkout {
 			return;
 		}
 
-		if ( in_array( 'digital_content', $types, true ) ) {
+		foreach ( self::get_field_map() as $type => $field_name ) {
+
+			if ( ! in_array( $type, $types, true ) || ! self::consent_is_required( $type ) ) {
+				continue;
+			}
+
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce owns the checkout nonce.
-			if ( empty( $_POST['trece_wdeu_consent_digital'] ) ) {
-				wc_add_notice(
-					__( 'You must consent to the digital content terms to proceed.', 'trece-euwd-compliance' ),
-					'error'
-				);
+			if ( empty( $_POST[ $field_name ] ) ) {
+				wc_add_notice( self::get_required_notice( $type ), 'error' );
 			}
 		}
+	}
+
+	/**
+	 * Map of consent types to their classic-checkout field names.
+	 *
+	 * @return array<string,string>
+	 */
+	private static function get_field_map() {
+
+		return array(
+			'digital_content' => 'trece_wdeu_consent_digital',
+			'service_early'   => 'trece_wdeu_consent_service',
+		);
+	}
+
+	/**
+	 * Error message shown when a required consent is missing.
+	 *
+	 * @param string $type digital_content|service_early.
+	 *
+	 * @return string
+	 */
+	private static function get_required_notice( $type ) {
+
+		if ( 'service_early' === $type ) {
+			return __( 'You must request that the service begins during the withdrawal period to proceed.', 'trece-euwd-compliance' );
+		}
+
+		return __( 'You must consent to the digital content terms to proceed.', 'trece-euwd-compliance' );
+	}
+
+	/**
+	 * Whether a consent blocks the order when left unticked.
+	 *
+	 * @param string $type digital_content|service_early.
+	 *
+	 * @return bool
+	 */
+	public static function consent_is_required( $type ) {
+
+		$settings = Trece_WDEU_Plugin::instance()->get_settings();
+
+		$required = ( 'service_early' === $type )
+			? ! empty( $settings['consent_service_required'] )
+			: true;
+
+		/**
+		 * Filter whether a consent is mandatory at checkout.
+		 *
+		 * @since 1.8.0
+		 *
+		 * @param bool   $required Whether the consent blocks the order.
+		 * @param string $type     Consent type (digital_content|service_early).
+		 */
+		return (bool) apply_filters( 'trece_wdeu_consent_is_required', $required, $type );
 	}
 
 	/* ------------------------------------------------------------------
@@ -276,12 +361,7 @@ class Trece_WDEU_WC_Checkout {
 			return;
 		}
 
-		$field_map = array(
-			'digital_content' => 'trece_wdeu_consent_digital',
-			'service_early'   => 'trece_wdeu_consent_service',
-		);
-
-		foreach ( $field_map as $type => $field_name ) {
+		foreach ( self::get_field_map() as $type => $field_name ) {
 			if ( ! in_array( $type, $types, true ) ) {
 				continue;
 			}
@@ -373,26 +453,33 @@ class Trece_WDEU_WC_Checkout {
 			return;
 		}
 
-		if ( ! self::consent_is_enabled( 'digital_content' ) ) {
-			return;
-		}
-
 		if ( ! self::country_in_scope( $order->get_billing_country() ) ) {
 			return;
 		}
 
-		$ids = self::get_consent_product_ids();
-
-		if ( ! $this->order_has_listed_product( $order, $ids['digital_content'] ) ) {
-			return;
-		}
-
+		$ids    = self::get_consent_product_ids();
 		$fields = $request->get_param( 'additional_fields' );
 
-		if ( empty( $fields['trece-wdeu/consent-digital'] ) ) {
-			throw new Exception(
-				esc_html__( 'You must consent to the digital content terms to proceed.', 'trece-euwd-compliance' )
-			);
+		$block_fields = array(
+			'digital_content' => 'trece-wdeu/consent-digital',
+			'service_early'   => 'trece-wdeu/consent-service',
+		);
+
+		foreach ( $block_fields as $type => $field_id ) {
+
+			if ( ! self::consent_is_enabled( $type ) || ! self::consent_is_required( $type ) ) {
+				continue;
+			}
+
+			if ( ! $this->order_has_listed_product( $order, $ids[ $type ] ) ) {
+				continue;
+			}
+
+			if ( empty( $fields[ $field_id ] ) ) {
+				throw new Exception(
+					esc_html( self::get_required_notice( $type ) )
+				);
+			}
 		}
 	}
 
@@ -703,7 +790,29 @@ class Trece_WDEU_WC_Checkout {
 			}
 		}
 
-		return array_values( array_filter( array_unique( $types ), array( __CLASS__, 'consent_is_enabled' ) ) );
+		$types = array_values( array_filter( array_unique( $types ), array( __CLASS__, 'consent_is_enabled' ) ) );
+
+		return array_values(
+			array_filter(
+				$types,
+				static function ( $type ) {
+					/**
+					 * Filter whether a consent is asked for on the current cart.
+					 *
+					 * Returning false drops the checkbox for this cart only: it is
+					 * not rendered, not required and not persisted. Use it for
+					 * per-cart rules the status alone cannot express (a bundle
+					 * whose digital part is a free extra, a B2B cart, …).
+					 *
+					 * @since 1.8.0
+					 *
+					 * @param bool   $applies Whether the consent applies.
+					 * @param string $type    Consent type (digital_content|service_early).
+					 */
+					return (bool) apply_filters( 'trece_wdeu_consent_applies', true, $type );
+				}
+			)
+		);
 	}
 
 	/**

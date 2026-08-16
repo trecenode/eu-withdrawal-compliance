@@ -1,5 +1,59 @@
 # Changelog
 
+## 1.8.0
+
+*Article 16(l) exclusions, multilingual status resolution, consent control.*
+
+- **Fixed: on WPML and Polylang sites, translated products and categories
+  ignored their withdrawal status.** The status is stored on the product the
+  merchant edits, normally the original-language one, so a customer browsing a
+  translation got no exclusion notice, no Art. 16(m) / Art. 14(4)(a) checkout
+  consent and no excluded items recorded on the order. The status now resolves
+  back to the original product or category, an explicit status on a translation
+  still wins, and the product editor states which status is in effect when the
+  product inherits one. Single-language sites are unaffected.
+- **Fixed: variations resolved to `standard` regardless of their parent.** Carts
+  and order lines report the variation ID, which carries no status of its own,
+  so every variable product marked as digital content or dated service was
+  treated as freely withdrawable — no consent asked at checkout, no exclusion
+  applied. A variation now falls back to its parent product.
+- **New: Article 16(l) withdrawal status** for accommodation, transport of
+  goods, vehicle rental, catering and leisure services tied to a specific date
+  or period. Excluded outright, with no consent involved, and with its own
+  product-page notice text. The digital-content status gets a notice pair too,
+  shown by default (behaviour change): the wording explains the right ends once
+  the customer consents at checkout and the content is supplied, rather than
+  claiming it never existed. Clearing both its title and body hides it again.
+- **New: the Art. 14(4)(a) service consent can be made mandatory** (Withdrawals
+  → Settings → Checkout Consents). Off by default, since asking for the service
+  to start inside the withdrawal window is the customer's choice; useful for
+  shops whose service always starts there, such as live sessions or bookings.
+- **New: eligible order statuses now gate the public form too.** They already
+  gated the My Account button and the order listing, but a link kept from an
+  older email could still open a request on an order in a status the merchant
+  had excluded. Both the form and the one-click auto-start now check it.
+- **Improved: the settings page warns when the withdrawal page is broken** —
+  missing, in the trash, unpublished, or no longer containing the
+  `[trece_withdrawal_form]` shortcode. Every front-end withdrawal link points at
+  that page, and until now nothing said when they all led nowhere.
+- **Improved: the public form's help texts are tied to their fields with
+  `aria-describedby`**, so a screen reader announces each one with its field
+  instead of as loose text, and the scope radios became a proper
+  `fieldset`/`legend`.
+- **Fixed: the form returned the customer to the site home** when the referer
+  was unavailable — which is what security plugins restricting `/wp-admin/` do
+  to the submission. It now falls back to the configured withdrawal page, so
+  they land on the success screen.
+- **New developer hooks** (20 filters and 5 actions in total):
+  `trece_wdeu_consent_hook` and `trece_wdeu_consent_hook_priority` move the
+  checkout checkboxes (or suppress the render), `trece_wdeu_consent_applies`
+  decides per cart whether each consent is asked for,
+  `trece_wdeu_consent_is_required` makes either one mandatory or optional,
+  `trece_wdeu_eligible_statuses` and `trece_wdeu_email_ids` extend the order and
+  email gates, `trece_wdeu_grace_days` adjusts the deadline margin alone, and
+  `trece_wdeu_form_before_submit` / `trece_wdeu_after_form` are render points on
+  the public form.
+
 ## 1.7.0
 
 *GDPR export completeness, printable-annex fixes, checkout validation timing.*
@@ -54,8 +108,8 @@
 
 ## 1.5.0
 
-*Competitive parity pass: advisory deadline, order-number compatibility,
-scoped permissions, multilingual links and unverified requests.*
+*Advisory deadline, order-number compatibility, scoped permissions,
+multilingual links and unverified requests.*
 
 - **Deadline is advisory by default (behaviour change).** The 14-day period
   legally runs from delivery, a date the shop cannot detect, so a request that
@@ -158,7 +212,7 @@ scoped permissions, multilingual links and unverified requests.*
 
 ## 1.2.0
 
-*Feature-parity gaps from competitive review (block checkout, guest flow, download eligibility).*
+*Block checkout, guest flow and download-based eligibility.*
 
 - **Block-based checkout (Store API) support:** consent checkboxes now render on
   the WooCommerce block checkout via `woocommerce_register_additional_checkout_field`,

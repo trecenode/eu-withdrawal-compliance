@@ -123,6 +123,26 @@
     margin-bottom: 1.25rem;
 }
 
+/* Help text tied to a field through aria-describedby */
+.trece-wdeu-form .trece-wdeu-field-desc {
+    margin: 0.35rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--trece-wdeu-text-muted);
+}
+
+/* Field group rendered as a fieldset (scope radios) */
+.trece-wdeu-form fieldset.trece-wdeu-field {
+    border: 0;
+    padding: 0;
+    margin-inline: 0;
+}
+
+.trece-wdeu-form fieldset.trece-wdeu-field > legend {
+    padding: 0;
+    font-weight: 600;
+}
+
 /* Required field indicator */
 .trece-wdeu-form .trece-wdeu-field-required label::after {
     content: ' *';

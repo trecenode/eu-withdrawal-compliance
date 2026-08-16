@@ -1,6 +1,6 @@
 # Withdrawal EU Law Wordpress Plugin
 
-**Version:** 1.7.0
+**Version:** 1.8.0
 **Author:** [13Node](https://13node.com)
 **License:** GPL v2 or later
 **Text Domain:** `trece-euwd-compliance`
@@ -24,6 +24,7 @@
   - [Checkout Consents](#checkout-consents)
   - [Per-Product Withdrawal Status](#per-product-withdrawal-status)
   - [Product Exclusions](#product-exclusions)
+  - [Multilingual sites (WPML / Polylang)](#multilingual-sites-wpml--polylang)
 - [Shortcodes](#shortcodes)
   - [\[trece\_withdrawal\_form\]](#trece_withdrawal_form)
   - [\[trece\_withdrawal\_link\]](#trece_withdrawal_link)
@@ -173,10 +174,17 @@ These settings control the consent checkboxes displayed during WooCommerce check
 | Digital Content Consent Text   | The label text for the digital content consent checkbox.                                                    | See plugin defaults |
 | Enable Service Consent         | Display a checkbox for Art. 14(4)(a) service consent (acknowledgement that withdrawal right is lost after full performance). | `Yes`   |
 | Service Consent Text           | The label text for the service consent checkbox.                                                            | See plugin defaults |
+| Require the Service Consent to Place the Order | Makes the Art. 14(4)(a) checkbox mandatory. Off by default: asking for the service to start inside the withdrawal period is the customer's choice. Turn it on when the service always starts there (live sessions, bookings, dated appointments), where placing the order without that request makes no sense. | `No` |
 
 A consent switched off is not rendered, not required and not persisted — on the
 block checkout it is not even registered in the Store API schema, so it cannot
 resurface as a stale field.
+
+Where the checkboxes render, whether they apply to a given cart, and whether
+each one blocks the order are all filterable — see
+[`trece_wdeu_consent_hook`](#trece_wdeu_consent_hook),
+[`trece_wdeu_consent_applies`](#trece_wdeu_consent_applies) and
+[`trece_wdeu_consent_is_required`](#trece_wdeu_consent_is_required).
 
 Both are validated on `woocommerce_after_checkout_validation` rather than the
 earlier `woocommerce_checkout_process`. Express gateways that render their own
@@ -193,6 +201,7 @@ Every WooCommerce product has a **Withdrawal Status** select on the **General** 
 | **Standard (14-day right of withdrawal)** (`standard`)      | Default withdrawal right under Directive 2011/83/EU — the customer has 14 days to withdraw without giving any reason.            | No consent checkbox at checkout, no exclusion notice on the product page. The customer keeps the full right of withdrawal and can use `[trece_withdrawal_form]` / "Withdraw from contract" as normal.                                                                                                  |
 | **Digital content (Art. 16(m))** (`digital_content`)        | Digital content not supplied on a physical medium loses its right of withdrawal once the customer explicitly consents to immediate performance before the order is placed (Art. 16(m)). | A **mandatory** consent checkbox is shown at checkout ("I consent to the immediate supply of digital content and acknowledge that I will lose my right of withdrawal."). The order cannot be placed without checking it. The consent (with timestamp, IP, and user agent) is stored as evidence. If the customer accepts, the right of withdrawal is lost for that item; declining is not possible for this product type. No notice is shown on the product page — the checkout checkbox is the only place this is communicated. |
 | **Service started early (Art. 14(4)(a))** (`service_early`) | A service the customer asks to start during the withdrawal period: once fully performed, the right of withdrawal is lost, and if withdrawn before completion the customer owes the proportionate cost of the service already provided (Art. 14(4)(a)). | An **optional** consent checkbox is shown at checkout ("I request that the service begins during the withdrawal period and acknowledge that, should I withdraw, I will be liable for the proportionate cost of the service already provided."). It does not block placing the order. If accepted, the customer acknowledges the proportionate-cost liability and loses the right of withdrawal once the service is fully performed. If declined, the customer keeps the right of withdrawal for that item, and eligibility is recalculated accordingly in the My Account withdrawal tab. |
+| **Dated accommodation, transport, car rental, catering or leisure (Art. 16(l))** (`dated_services`) | Services tied to a specific date or period of performance are excluded outright by Art. 16(l) — hotel nights, transport of goods, vehicle rental, catering, concert or event tickets. | No consent checkbox is shown: the exclusion does not depend on anything the customer accepts. If **Show Exclusion Notice on Product Page** is enabled, the product page displays the Art. 16(l) notice. The item is always classified as excluded, on the form and in My Account. |
 | **Other Article 16 exception** (`other_article16`)          | Catch-all for other exclusions under Art. 16 of the directive (e.g. sealed goods that cannot be returned for hygiene reasons once unsealed, custom or personalised goods, etc.). | No consent checkbox is shown. If **Show Exclusion Notice on Product Page** is enabled (see [Product Exclusions](#product-exclusions)), the product page displays an exclusion notice ("No right of withdrawal" / configurable text). The withdrawal form/link is not offered for that item. |
 
 **In short:**
@@ -200,7 +209,14 @@ Every WooCommerce product has a **Withdrawal Status** select on the **General** 
 - **`standard`** — always withdrawable within the deadline.
 - **`digital_content`** — withdrawable only until the mandatory consent is accepted at checkout; afterwards it is not.
 - **`service_early`** — withdrawable unless the optional consent was accepted and the service has been fully performed; if accepted, the customer may still owe the proportionate cost of work already done.
+- **`dated_services`** — never withdrawable (Art. 16(l)), no consent involved.
 - **`other_article16`** — never withdrawable, regardless of consent.
+
+The status is set on the product, but it is **resolved** more widely: a
+variation falls back to its parent product, a product with no status of its own
+inherits from its categories (walking up the hierarchy), and on a multilingual
+site a translation inherits from the original-language product or category. See
+[Multilingual sites](#multilingual-sites-wpml--polylang).
 
 See [Checkout Consents](#checkout-consents) to customise the consent checkbox texts, and [Product Exclusions](#product-exclusions) to configure exclusions and notices at the category level.
 
@@ -210,9 +226,38 @@ Configure which products or product categories are excluded from withdrawal righ
 
 | Setting                              | Description                                                                                              | Default |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------- |
-| Show Exclusion Notice on Product Page  | When enabled, products with Withdrawal Status set to **Other Article 16 exception** display an exclusion notice on the single product page. Has no effect on `digital_content` or `service_early` products, whose consent is handled at checkout instead. | `Yes`   |
-| Other Exclusion Notice Title           | Title text for the Article 16 exclusion notice shown on the product page.                                | `No right of withdrawal` |
-| Other Exclusion Notice Body            | Body text for the Article 16 exclusion notice shown on the product page.                                 | See plugin defaults |
+| Show Exclusion Notice on Product Page  | Master switch for the product-page notices below. Never applies to `service_early`: there the right is not lost, only pro-rated, and the checkout consent already says so. | `Yes`   |
+| Other Exclusion Notice Title / Body    | Shown on `other_article16` products.                                                                     | `No right of withdrawal` / see plugin defaults |
+| Dated Services Notice Title / Body (Art. 16(l)) | Shown on `dated_services` products.                                                             | `No right of withdrawal` / see plugin defaults |
+| Digital Content Notice Title / Body (Art. 16(m)) | Shown on `digital_content` products. The right is not lost upfront — it ends once the customer consents at checkout and the content is supplied, which is what the default wording says. Leave both fields empty to show nothing. | See plugin defaults |
+
+All six texts are exposed to WPML/Polylang String Translation through the
+bundled `wpml-config.xml`.
+
+---
+
+### Multilingual sites (WPML / Polylang)
+
+Compliance cannot depend on the language the customer happened to browse in, so
+both plugins are supported with nothing to configure.
+
+- **Set the withdrawal status once**, on the product or category in your
+  original language, and it holds across every translation: exclusion notice,
+  Art. 16(m) and Art. 14(4)(a) checkout consents, and the excluded items
+  recorded on the order. A status set explicitly on a translation still wins, so
+  per-language exceptions remain possible. The product editor states which
+  status is in effect when the product inherits one.
+- **Every link follows the visitor's language**: withdrawal page, printable
+  Annex I.B view, the button in WooCommerce emails, the excluded-notice link and
+  the `[trece_withdrawal_link]` shortcode.
+- **Your own texts stay translatable**: `wpml-config.xml` exposes the notice
+  titles and bodies, the form intro, the consent texts, the consumer
+  self-declaration, the status-email bodies, the sender name and the trader
+  address under String Translation, copies the withdrawal status to
+  translations, and marks the request log as non-translatable.
+
+Single-language sites are unaffected — the resolution short-circuits when
+neither plugin is active.
 
 ---
 
@@ -289,7 +334,7 @@ Nothing is printed when the product is not flagged as excluded, or when the
 
 ## Hooks & Filters Reference
 
-The plugin provides **13 filters** and **3 actions** for developers to customise behaviour.
+The plugin provides **20 filters** and **5 actions** for developers to customise behaviour.
 
 ### Filters
 
@@ -472,6 +517,114 @@ add_filter( 'trece_wdeu_order_number_meta_keys', function ( array $keys ): array
 
 ---
 
+#### `trece_wdeu_consent_hook`
+
+The classic-checkout action the consent checkboxes render on. Return an empty
+string to suppress the render entirely (for a theme that prints them itself).
+
+```php
+add_filter( 'trece_wdeu_consent_hook', function ( string $hook ): string {
+    return 'woocommerce_checkout_before_terms_and_conditions';
+} );
+```
+
+> Moving them into the order-review panel works, but that panel is re-rendered
+> by AJAX on every address or shipping change, so anything the customer had
+> ticked is redrawn unticked. `woocommerce_review_order_before_submit` (the
+> default) is inside that panel too — it is the placement WooCommerce itself
+> uses for the terms checkbox, and the field state is posted with the form
+> either way.
+
+---
+
+#### `trece_wdeu_consent_hook_priority`
+
+Priority the checkboxes are hooked with. Receives the hook name as the second
+argument.
+
+```php
+add_filter( 'trece_wdeu_consent_hook_priority', fn( int $priority ): int => 20 );
+```
+
+---
+
+#### `trece_wdeu_consent_applies`
+
+Whether a consent is asked for on the **current cart**. Returning `false` drops
+it for that cart only: not rendered, not required, not persisted. For per-cart
+rules the product status alone cannot express.
+
+```php
+add_filter( 'trece_wdeu_consent_applies', function ( bool $applies, string $type ): bool {
+    // Never ask for the service consent on trade accounts.
+    return ( 'service_early' === $type && my_shop_is_trade_customer() ) ? false : $applies;
+}, 10, 2 );
+```
+
+---
+
+#### `trece_wdeu_consent_is_required`
+
+Whether a consent blocks the order when left unticked. Defaults to `true` for
+`digital_content` and to the **Require the Service Consent** setting for
+`service_early`.
+
+```php
+add_filter( 'trece_wdeu_consent_is_required', function ( bool $required, string $type ): bool {
+    return 'service_early' === $type ? true : $required;
+}, 10, 2 );
+```
+
+---
+
+#### `trece_wdeu_eligible_statuses`
+
+The WooCommerce order statuses that make an order eligible for a withdrawal
+request. Receives the value from the **Eligible Order Statuses** setting and
+governs the My Account button, the order listing, the public form and the
+one-click link in order emails at once.
+
+```php
+add_filter( 'trece_wdeu_eligible_statuses', function ( array $statuses ): array {
+    $statuses[] = 'shipped'; // Custom status registered by another plugin.
+
+    return $statuses;
+} );
+```
+
+---
+
+#### `trece_wdeu_email_ids`
+
+The WooCommerce email IDs the withdrawal notice is injected into. Lets you add a
+custom transactional email (or drop a bundled one) without touching the eligible
+order statuses. Receives the `WC_Order` as the second argument.
+
+```php
+add_filter( 'trece_wdeu_email_ids', function ( array $ids ): array {
+    $ids[] = 'customer_shipped_order';
+
+    return $ids;
+}, 10, 2 );
+```
+
+---
+
+#### `trece_wdeu_grace_days`
+
+The grace days added on top of the withdrawal period, before
+`trece_wdeu_withdrawal_deadline_days` sees the total. Use it to extend your own
+margin (shipping lead time, holidays) without restating the statutory period.
+Receives the `WC_Order` as the second argument.
+
+```php
+add_filter( 'trece_wdeu_grace_days', function ( int $days, $order ): int {
+    return my_shop_is_peak_season() ? $days + 7 : $days;
+}, 10, 2 );
+```
+
+---
+
 #### `trece_wdeu_accept_unmatched`
 
 Whether a request whose order/email pair cannot be matched is registered as
@@ -588,6 +741,36 @@ add_filter( 'trece_wdeu_receipt_email_content', function ( string $content, obje
 ---
 
 ### Actions
+
+---
+
+#### `trece_wdeu_form_before_submit`
+
+Fires inside the public form (step 1), just before the submit button. Insertion
+point for a captcha widget or an extra declaration; pair it with
+[`trece_wdeu_validation_errors`](#trece_wdeu_validation_errors) to enforce it.
+
+**Parameters:** none.
+
+```php
+add_action( 'trece_wdeu_form_before_submit', function (): void {
+    echo do_shortcode( '[my_captcha]' );
+} );
+```
+
+---
+
+#### `trece_wdeu_after_form`
+
+Fires after the public form, before the Annex I.B block.
+
+**Parameters:** none.
+
+```php
+add_action( 'trece_wdeu_after_form', function (): void {
+    echo '<p class="my-shop-returns-note">' . esc_html__( 'Questions? Call us.', 'my-textdomain' ) . '</p>';
+} );
+```
 
 ---
 

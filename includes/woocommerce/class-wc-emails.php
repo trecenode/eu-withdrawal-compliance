@@ -82,10 +82,23 @@ class Trece_WDEU_WC_Emails {
 		}
 
 		// Determine which email IDs are eligible.
-		$eligible_email_ids = $this->get_eligible_email_ids( $settings['eligible_statuses'] );
+		$eligible_email_ids = $this->get_eligible_email_ids( Trece_WDEU_Plugin::get_eligible_statuses() );
 
 		// Always include customer_invoice for customer-facing emails.
 		$eligible_email_ids[] = 'customer_invoice';
+
+		/**
+		 * Filter the WooCommerce email IDs the withdrawal notice is injected into.
+		 *
+		 * Lets a shop add a custom transactional email (or drop a bundled one)
+		 * without touching the eligible order statuses.
+		 *
+		 * @since 1.8.0
+		 *
+		 * @param string[] $eligible_email_ids WC email IDs.
+		 * @param WC_Order $order              Order the email is about.
+		 */
+		$eligible_email_ids = (array) apply_filters( 'trece_wdeu_email_ids', $eligible_email_ids, $order );
 
 		if ( ! $email || ! isset( $email->id ) ) {
 			return;

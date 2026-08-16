@@ -28,30 +28,37 @@
         </div>
     <?php endif; ?>
 
+    <?php // Each help text is tied to its field with aria-describedby, so a screen
+          // reader announces it together with the field instead of as loose text. ?>
+
     <div class="trece-wdeu-field trece-wdeu-field-required">
         <label for="customer_name"><?php esc_html_e( 'Full name', 'trece-euwd-compliance' ); ?></label>
-        <input type="text" id="customer_name" name="customer_name" value="<?php echo esc_attr( $_POST['customer_name'] ?? '' ); ?>" required>
+        <input type="text" id="customer_name" name="customer_name" value="<?php echo esc_attr( $_POST['customer_name'] ?? '' ); ?>" aria-describedby="customer_name_desc" required>
+        <p class="trece-wdeu-field-desc" id="customer_name_desc"><?php esc_html_e( 'As it appears on the order.', 'trece-euwd-compliance' ); ?></p>
     </div>
 
     <div class="trece-wdeu-field trece-wdeu-field-required">
         <label for="customer_email"><?php esc_html_e( 'Email address', 'trece-euwd-compliance' ); ?></label>
-        <input type="email" id="customer_email" name="customer_email" value="<?php echo esc_attr( $_POST['customer_email'] ?? '' ); ?>" required>
+        <input type="email" id="customer_email" name="customer_email" value="<?php echo esc_attr( $_POST['customer_email'] ?? '' ); ?>" aria-describedby="customer_email_desc" required>
+        <p class="trece-wdeu-field-desc" id="customer_email_desc"><?php esc_html_e( 'Use the same address you placed the order with, so we can match the request to it.', 'trece-euwd-compliance' ); ?></p>
     </div>
 
     <?php if ( $is_woocommerce ) : ?>
         <div class="trece-wdeu-field trece-wdeu-field-required">
             <label for="order_number"><?php esc_html_e( 'Order number', 'trece-euwd-compliance' ); ?></label>
-            <input type="text" id="order_number" name="order_number" value="<?php echo esc_attr( $_POST['order_number'] ?? $prefill_order ); ?>" required>
+            <input type="text" id="order_number" name="order_number" value="<?php echo esc_attr( $_POST['order_number'] ?? $prefill_order ); ?>" aria-describedby="order_number_desc" required>
+            <p class="trece-wdeu-field-desc" id="order_number_desc"><?php esc_html_e( 'The reference printed on your order confirmation email.', 'trece-euwd-compliance' ); ?></p>
         </div>
     <?php endif; ?>
 
     <div class="trece-wdeu-field trece-wdeu-field-required">
         <label for="order_date"><?php esc_html_e( 'Order date', 'trece-euwd-compliance' ); ?></label>
-        <input type="date" id="order_date" name="order_date" value="<?php echo esc_attr( $_POST['order_date'] ?? '' ); ?>" required>
+        <input type="date" id="order_date" name="order_date" value="<?php echo esc_attr( $_POST['order_date'] ?? '' ); ?>" aria-describedby="order_date_desc" required>
+        <p class="trece-wdeu-field-desc" id="order_date_desc"><?php esc_html_e( 'The day you placed the order, not the day you received it.', 'trece-euwd-compliance' ); ?></p>
     </div>
 
-    <div class="trece-wdeu-field">
-        <label><?php esc_html_e( 'Scope', 'trece-euwd-compliance' ); ?></label>
+    <fieldset class="trece-wdeu-field" aria-describedby="scope_desc">
+        <legend><?php esc_html_e( 'Scope', 'trece-euwd-compliance' ); ?></legend>
         <div class="trece-wdeu-radio-group">
             <label>
                 <input type="radio" name="scope" value="full" <?php checked( $_POST['scope'] ?? 'full', 'full' ); ?>>
@@ -62,11 +69,13 @@
                 <?php esc_html_e( 'Partial order', 'trece-euwd-compliance' ); ?>
             </label>
         </div>
-    </div>
+        <p class="trece-wdeu-field-desc" id="scope_desc"><?php esc_html_e( 'Choose "Partial order" to withdraw from only some of the items.', 'trece-euwd-compliance' ); ?></p>
+    </fieldset>
 
     <div class="trece-wdeu-field" id="trece_wdeu_products_wrapper" style="<?php echo (isset($_POST['scope']) && $_POST['scope'] === 'partial') ? '' : 'display:none;'; ?>">
         <label for="products"><?php esc_html_e( 'Products affected', 'trece-euwd-compliance' ); ?></label>
-        <textarea id="products" name="products" rows="3"><?php echo esc_textarea( $_POST['products'] ?? '' ); ?></textarea>
+        <textarea id="products" name="products" rows="3" aria-describedby="products_desc"><?php echo esc_textarea( $_POST['products'] ?? '' ); ?></textarea>
+        <p class="trece-wdeu-field-desc" id="products_desc"><?php esc_html_e( 'One item per line. On orders we can match, you will pick the exact items on the next screen.', 'trece-euwd-compliance' ); ?></p>
     </div>
 
     <?php if ( ! empty( $show_consumer_check ) ) : ?>
@@ -85,7 +94,27 @@
         </label>
     </div>
 
+    <?php
+    /**
+     * Fires inside the public form, just before the submit button.
+     *
+     * Insertion point for a captcha widget or an extra declaration; pair it
+     * with the `trece_wdeu_validation_errors` filter to enforce it.
+     *
+     * @since 1.8.0
+     */
+    do_action( 'trece_wdeu_form_before_submit' );
+    ?>
+
     <button type="submit" class="trece-wdeu-btn trece-wdeu-btn-primary">
         <?php esc_html_e( 'Continue to review', 'trece-euwd-compliance' ); ?>
     </button>
 </form>
+
+<?php
+/**
+ * Fires after the public withdrawal form, before the Annex I.B block.
+ *
+ * @since 1.8.0
+ */
+do_action( 'trece_wdeu_after_form' );
